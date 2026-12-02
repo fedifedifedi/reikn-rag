@@ -4,8 +4,10 @@ Usage :
   python -m src.pipeline --mode baseline     # recherche + LLM, réponse acceptée telle quelle
   python -m src.pipeline --mode improved     # + vérificateur de citations, 1 nouvelle tentative, sinon « je ne trouve pas »
   python -m src.pipeline --mode improved --questions 5,11,17   # sous-ensemble
+  python -m src.pipeline --mode improved --model gemini-3.8-flash --out outputs/flash --publish
 
-Sorties : outputs/answers_<mode>.json et outputs/answers_<mode>.md ; en mode improved, ANSWERS.md à la racine.
+Sorties : <out>/answers_<mode>.json et <out>/answers_<mode>.md (out = outputs par défaut) ;
+avec --publish (mode improved), les réponses sont aussi copiées dans ANSWERS.md à la racine.
 
 Les deux modes utilisent la même recherche et le même premier prompt : seule la vérification diffère,
 donc l'écart avant/après mesure l'effet du vérificateur et rien d'autre. Comme les réponses LLM sont
@@ -23,7 +25,6 @@ from src.retrieve import TOP_K, Retriever
 from src.verify import NOT_FOUND, verify
 
 ROOT = Path(__file__).resolve().parent.parent
-OUT_DIR = ROOT / "outputs"
 MAX_ATTEMPTS = 2  # mode improved : 1 réponse + 1 nouvelle tentative après rejet
 
 
@@ -83,14 +84,19 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--mode", choices=["baseline", "improved"], required=True)
     parser.add_argument("--questions", help="ids séparés par des virgules (défaut : toutes)")
+    parser.add_argument("--model", help="modèle LLM (défaut : LLM_MODEL du .env)")
+    parser.add_argument("--out", default="outputs", help="dossier de sortie (ex. outputs/flash)")
+    parser.add_argument("--publish", action="store_true",
+                        help="mode improved : copier aussi les réponses dans ANSWERS.md à la racine (rendu final)")
     args = parser.parse_args()
+    out_dir = ROOT / args.out
 
     questions = json.loads((ROOT / "questions.json").read_text(encoding="utf-8"))
     if args.questions:
         wanted = {int(x) for x in args.questions.split(",")}
         questions = [q for q in questions if q["id"] in wanted]
 
-    retriever, llm = Retriever(), LLMClient()
+    retriever, llm = Retriever(), LLMClient(model=args.model)
     print(f"Mode {args.mode} | modèle {llm.model} | {len(retriever.chunks)} chunks | top-{TOP_K}")
 
     results, start = [], time.monotonic()
@@ -100,15 +106,15 @@ def main() -> None:
         status = "vérifiée" if r["verified"] else ("REJETÉE -> je ne trouve pas" if r["fallback_not_found"] else "non vérifiée")
         print(f"Q{q['id']:>2} [{r['llm_calls']} appel(s), {status}] {r['answer'][:110]}")
 
-    OUT_DIR.mkdir(exist_ok=True)
+    out_dir.mkdir(parents=True, exist_ok=True)
     meta = {"mode": args.mode, "model": llm.model, "top_k": TOP_K, "n_chunks": len(retriever.chunks)}
-    (OUT_DIR / f"answers_{args.mode}.json").write_text(
+    (out_dir / f"answers_{args.mode}.json").write_text(
         json.dumps({"meta": meta, "results": results}, ensure_ascii=False, indent=2), encoding="utf-8")
-    md = to_markdown(results, args.mode)
-    (OUT_DIR / f"answers_{args.mode}.md").write_text(md, encoding="utf-8")
-    if args.mode == "improved" and not args.questions:
+    md = to_markdown(results, f"{args.mode}, {llm.model}")
+    (out_dir / f"answers_{args.mode}.md").write_text(md, encoding="utf-8")
+    if args.publish and args.mode == "improved" and not args.questions:
         (ROOT / "ANSWERS.md").write_text(md, encoding="utf-8")
-    print(f"\n{len(results)} réponses en {time.monotonic() - start:.0f} s -> outputs/answers_{args.mode}.json")
+    print(f"\n{len(results)} réponses en {time.monotonic() - start:.0f} s -> {args.out}/answers_{args.mode}.json")
 
 
 if __name__ == "__main__":

@@ -23,12 +23,14 @@ CACHE_DIR = ROOT / ".cache" / "llm"
 
 
 class LLMClient:
-    def __init__(self) -> None:
+    def __init__(self, model: str | None = None) -> None:
         load_dotenv(ROOT / ".env")
         api_key = os.getenv("LLM_API_KEY")
         if not api_key:
             raise SystemExit("LLM_API_KEY manquant : copier .env.example en .env et renseigner la clé.")
-        self.model = os.getenv("LLM_MODEL", "gemini-3.8-flash")
+        # Le nom du modèle fait partie de la clé du cache (voir complete) : les réponses de deux modèles
+        # différents ne sont jamais mélangées.
+        self.model = model or os.getenv("LLM_MODEL", "gemini-3.8-flash")
         self.min_interval = float(os.getenv("LLM_MIN_INTERVAL_SECONDS", "6"))
         self.max_retries = int(os.getenv("LLM_MAX_RETRIES", "5"))
         # max_retries=0 : on gère nous-mêmes les nouvelles tentatives (comportement explicite et loggé).
@@ -63,9 +65,10 @@ class LLMClient:
             except (openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError) as exc:
                 if attempt == self.max_retries:
                     raise
-                # Retry-After si le serveur l'indique, sinon 2, 4, 8, 16... secondes.
+                # Retry-After si le serveur l'indique, sinon 5, 10, 20, 40, 60, 60... secondes :
+                # les pics de charge de Gemini (503 « high demand ») durent souvent plus d'une minute.
                 retry_after = getattr(getattr(exc, "response", None), "headers", {}).get("retry-after")
-                wait = float(retry_after) if retry_after else 2 ** (attempt + 1)
+                wait = float(retry_after) if retry_after else min(60, 5 * 2 ** attempt)
                 print(f"    [LLM] {type(exc).__name__}, nouvelle tentative dans {wait:.0f} s "
                       f"({attempt + 1}/{self.max_retries})")
                 time.sleep(wait)
