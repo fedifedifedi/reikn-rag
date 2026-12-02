@@ -17,6 +17,7 @@ en cache (src/llm.py), le premier appel du mode improved réutilise celui du mod
 import argparse
 import json
 import time
+from collections.abc import Callable
 from pathlib import Path
 
 from src.generate import build_messages, generate, retry_messages
@@ -28,14 +29,22 @@ ROOT = Path(__file__).resolve().parent.parent
 MAX_ATTEMPTS = 2  # mode improved : 1 réponse + 1 nouvelle tentative après rejet
 
 
-def answer_question(question: str, retriever: Retriever, llm: LLMClient, mode: str) -> dict:
+def answer_question(question: str, retriever: Retriever, llm: LLMClient, mode: str,
+                    on_step: Callable[..., None] | None = None) -> dict:
+    """on_step (facultatif) est appelé à chaque étape : "search", "retrieved" (chunks=...),
+    "generate" (attempt=n), "verify" (attempt=n). Sert à la démo pour afficher la progression réelle."""
+    notify = on_step or (lambda step, **info: None)
+    notify("search")
     chunks = retriever.search(question, k=TOP_K)
+    notify("retrieved", chunks=chunks)
     messages = build_messages(question, chunks)
     attempts, usages = [], []
 
     for attempt in range(1, MAX_ATTEMPTS + 1):
+        notify("generate", attempt=attempt)
         answer, usage = generate(llm, messages)
         usages.append(usage)
+        notify("verify", attempt=attempt)
         check = verify(answer, question)
         attempts.append({"answer": answer, "verification": check})
         if mode == "baseline" or check["ok"]:

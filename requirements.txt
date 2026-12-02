@@ -19,4 +19,4 @@ rapidfuzz>=3.9
 # Évaluation (tableaux Markdown / CSV) et démo
 pandas>=2.2
 tabulate>=0.9
-gradio>=5.0
+gradio>=6.0   # thème et CSS passés à launch() (API Gradio 6)

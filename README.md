@@ -82,9 +82,17 @@ s'interrompt, il suffit de la relancer : les questions déjà traitées sont rel
 python app.py        # puis ouvrir http://127.0.0.1:7860
 ```
 
-On choisit (ou tape) une question et un modèle : la démo affiche la réponse, les citations (document, page,
-extrait) et le verdict du vérificateur pour chaque tentative. Les questions déjà traitées sont servies depuis le
-cache ; la case « Cache seulement » garantit qu'aucun appel à l'API n'est fait (utile si le quota est épuisé).
+Trois onglets :
+- **Assistant** : on choisit une des 20 questions (ou on tape la sienne) ; la démo affiche la réponse, les
+  citations (document, page, extrait, lien « ouvrir le PDF à cette page »), le verdict du vérificateur
+  (« Citation vérifiée » ou « Rejetée → je ne trouve pas », avec la raison), puis modèle, tokens, temps et coût
+  estimé. Les questions déjà traitées sont servies depuis le cache ; dans « Options », la case « Cache
+  seulement » garantit qu'aucun appel à l'API n'est fait (utile si le quota est épuisé).
+- **Évaluation** : tableau avant / après lu depuis `outputs/` (ou `outputs/<dossier>/`), chiffres clés en grand.
+- **Corpus** : les 4 PDF, leur nombre de pages et les pages en image (non lues, faute d'OCR).
+
+Liens directs pour la présentation : `?q=11&run=1` (pose la question 11), `&cache=1` (sans appel à l'API),
+`&model=gemini-3.1-flash-lite`, `?tab=eval`, `?tab=corpus`. Autre port : `python app.py --port 7861`.
 
 ### Autres outils
 
@@ -110,7 +118,7 @@ Test rapide d'une question : `python -m src.retrieve "Quel est le code ISIN de B
 | `outputs/retrieval_recall.md` | Rappel@k des variantes de recherche (BM25, embeddings, hybride…) |
 | `outputs/image_pages.md` | Pages dont une partie du contenu est une image, invisible sans OCR |
 | `eval/gold_checklist.md` | Checklist de vérification manuelle du gold |
-| `app.py` | Démo Gradio |
+| `app.py`, `ui/style.css`, `ui/effects.js` | Démo Gradio (style et effets visuels, sans dépendance externe) |
 | `REPORT.md` | Limites, pistes avec un mois de plus, coût par question |
 
 ## Arborescence
@@ -119,6 +127,7 @@ Test rapide d'une question : `python -m src.retrieve "Quel est le code ISIN de B
 src/      ingest.py  retrieve.py  textnorm.py  llm.py  generate.py  verify.py  pipeline.py
 eval/     gold.json  gold_checklist.md  eval.py  check_gold.py  retrieval_recall.py
 scripts/  download_pdfs.py  find_image_pages.py
+ui/       style.css  effects.js   (démo : style et animations)
 outputs/  réponses, évaluations
 app.py  questions.json  .env.example  requirements.txt  README.md  REPORT.md  ANSWERS.md
 ```

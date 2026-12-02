@@ -1,32 +1,143 @@
-"""Démo Gradio : une question -> réponse, citations (doc, page, extrait) et verdict du vérificateur.
+"""Démo Gradio : assistant de due diligence documentaire (question -> réponse sourcée et vérifiée).
 
 Usage : python app.py   puis ouvrir http://127.0.0.1:7860
+        (option : --port 7861 ; liens directs : ?q=11&run=1&cache=1&model=..., ?tab=eval, ?tab=corpus)
 
-Même chaîne que `python -m src.pipeline --mode improved` (recherche hybride, LLM, vérificateur, une nouvelle
-tentative, sinon « je ne trouve pas »). Les réponses déjà calculées sont relues depuis le cache disque
-(.cache/llm/) : pour les 20 questions déjà traitées, la démo répond sans appeler l'API.
-Case « Cache seulement » : aucun appel à l'API ; si la réponse n'est pas en cache, la démo le dit.
+Trois onglets :
+  - Assistant  : même chaîne que `python -m src.pipeline --mode improved` (recherche hybride, LLM,
+                 vérificateur de citations, une nouvelle tentative, sinon « je ne trouve pas »).
+                 Une frise suit les 4 étapes RÉELLES du pipeline (rappel on_step de answer_question).
+                 Les réponses déjà calculées sont relues depuis le cache disque (.cache/llm/) ;
+                 case « Cache seulement » : aucun appel à l'API.
+  - Évaluation : tableau avant / après lu depuis outputs/ (eval_before.csv / eval_after.csv,
+                 produits par `python eval/eval.py`).
+  - Corpus     : les 4 PDF, leur nombre de pages et les pages en image (non lues : pas d'OCR).
+
+Design : thème Gradio personnalisé + ui/style.css (css=) + ui/effects.js (head=), sans dépendance externe
+hormis les polices Google. Tout texte venant des documents ou du LLM est échappé (html.escape).
 """
 
+import argparse
+import functools
 import json
 import os
+import queue
+import threading
+import time
+from html import escape
 from pathlib import Path
 
 import gradio as gr
 import openai
+import pandas as pd
+import pymupdf
 from dotenv import load_dotenv
+from PIL import Image
 
+from eval.eval import evaluate, prices_for, summarize
+from scripts.download_pdfs import CORPUS
+from scripts.find_image_pages import analyse_pdf
 from src.llm import LLMClient
 from src.pipeline import answer_question
 from src.retrieve import Retriever
+from src.verify import _NUMBER, QUOTE_MIN_SCORE, canonical_number, numbers_in
 
 ROOT = Path(__file__).resolve().parent
+PDF_DIR = ROOT / "data" / "pdfs"
+OUTPUTS = ROOT / "outputs"
+UI_DIR = ROOT / "ui"
 load_dotenv(ROOT / ".env")
-QUESTIONS = [q["question"] for q in json.loads((ROOT / "questions.json").read_text(encoding="utf-8"))]
-DOC_NAMES = {"A": "BIOSYNEX – RFA 2024", "B": "FREELANCE.COM – RA 2024",
-             "C": "Spineway – comptes consolidés 2024", "D": "European IP Helpdesk – Mutual NDA"}
+
+QUESTIONS = json.loads((ROOT / "questions.json").read_text(encoding="utf-8"))
+QUESTION_CHOICES = [f"Q{q['id']} · {q['question']}" for q in QUESTIONS]
+DOCS = {  # id -> (nom lisible, description courte)
+    "A": ("BIOSYNEX", "Rapport financier annuel 2024"),
+    "B": ("FREELANCE.COM", "Rapport annuel 2024"),
+    "C": ("Spineway", "Comptes consolidés au 31/12/2024"),
+    "D": ("European IP Helpdesk", "Accord de confidentialité mutuel (NDA), modèle 2021, en anglais"),
+}
+
+# Petites icônes SVG maison (trait fin), colorées en doré par le CSS.
+ICON_DOC = ('<svg viewBox="0 0 24 24"><path d="M6 2.8h8l4 4v14.4H6z"/><path d="M14 2.8v4h4"/>'
+            '<path d="M8.8 11h6.4M8.8 14.2h6.4M8.8 17.4h4"/></svg>')
+ICON_SEARCH = '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6"/><path d="M15 15l5.5 5.5"/></svg>'
+ICON_CHART = '<svg viewBox="0 0 24 24"><path d="M3 20h18"/><path d="M5 16l4.5-5 3.5 3 6-7"/></svg>'
+ICON_CHECK = ('<svg viewBox="0 0 24 24"><circle class="ring" cx="12" cy="12" r="10"/>'
+              '<path class="tick" d="M7.5 12.5l3 3 6-6.5"/></svg>')
+ICON_WARN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 7v6.5M12 16.6v.2"/></svg>'
+ICON_DONE = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
 
 
+def pdf_url(doc_id: str, page: int | None = None) -> str | None:
+    """Lien vers le PDF à la page donnée : copie locale servie par Gradio, sinon URL officielle.
+    « #page=N » est compris par les lecteurs PDF des navigateurs (Chrome, Edge, Firefox)."""
+    if doc_id not in CORPUS:
+        return None
+    local = PDF_DIR / CORPUS[doc_id][0]
+    url = f"/gradio_api/file={local.as_posix()}" if local.exists() else CORPUS[doc_id][1]
+    return url + (f"#page={page}" if page else "")
+
+
+def thousands(n: int) -> str:
+    return f"{n:,}".replace(",", " ")  # 12 345 : espace fine insécable, à la française
+
+
+def decimal(x: float, digits: int) -> str:
+    return f"{x:.{digits}f}".replace(".", ",")  # 24,3 s
+
+
+# --------------------------------------------------------------------------------------------------
+# Thème (couleurs de base des composants Gradio) ; le reste du style est dans ui/style.css
+# --------------------------------------------------------------------------------------------------
+BG, NAVY, TEXT, MUTED, BORDER, GOLD = "#0b0b0c", "#0f1f3d", "#f4f1ea", "#b3aea4", "rgba(255,255,255,.12)", "#c8a96a"
+
+
+def build_theme() -> gr.themes.Base:
+    theme = gr.themes.Base(
+        font=[gr.themes.GoogleFont("Inter"), "ui-sans-serif", "system-ui", "sans-serif"],
+        font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "ui-monospace", "monospace"],
+        text_size=gr.themes.sizes.text_lg,
+        radius_size=gr.themes.sizes.radius_lg,
+    )
+    # Mêmes couleurs en mode clair et sombre : l'apparence ne dépend pas du réglage du navigateur.
+    values = {
+        "body_background_fill": BG, "body_text_color": TEXT, "body_text_color_subdued": MUTED,
+        "background_fill_primary": "transparent", "background_fill_secondary": NAVY,
+        "block_background_fill": "transparent", "block_border_color": BORDER, "block_border_width": "1px",
+        "block_label_background_fill": "transparent", "block_label_text_color": MUTED,
+        "block_title_text_color": MUTED, "block_info_text_color": MUTED, "border_color_primary": BORDER,
+        "panel_background_fill": "transparent", "panel_border_color": BORDER,
+        "input_background_fill": "rgba(16,18,24,.72)", "input_background_fill_focus": "rgba(20,22,30,.85)",
+        "input_border_color": BORDER, "input_border_color_focus": GOLD, "input_placeholder_color": "#77736b",
+        "color_accent_soft": "rgba(200,169,106,.18)", "link_text_color": TEXT,
+        "link_text_color_hover": GOLD, "link_text_color_visited": TEXT,
+        "checkbox_background_color": "#121316", "checkbox_border_color": "#5a5c63",
+        "checkbox_background_color_selected": GOLD, "checkbox_border_color_selected": GOLD,
+        "checkbox_label_background_fill": "transparent", "checkbox_label_text_color": TEXT,
+        "button_primary_background_fill": TEXT, "button_primary_background_fill_hover": "#ffffff",
+        "button_primary_text_color": "#0b0b0c", "button_primary_border_color": TEXT,
+        "button_secondary_background_fill": "transparent", "button_secondary_background_fill_hover": "rgba(255,255,255,.05)",
+        "button_secondary_text_color": TEXT, "button_secondary_border_color": "rgba(255,255,255,.28)",
+        "table_even_background_fill": "transparent", "table_odd_background_fill": "rgba(255,255,255,.02)",
+        "table_border_color": BORDER, "block_shadow": "none",
+    }
+    return theme.set(**values, **{f"{k}_dark": v for k, v in values.items()},
+                     color_accent=GOLD,  # ces réglages n'ont pas de variante « _dark » shadow_drop="none", shadow_drop_lg="none",
+                     button_border_width="1px", button_border_width_dark="1px",
+                     form_gap_width="0px", layout_gap="18px",
+                     button_large_radius="999px", button_medium_radius="999px", button_small_radius="999px",
+                     button_large_padding="14px 36px", button_large_text_weight="500")
+
+
+HEAD = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
+        '<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">'
+        f"<script>{(UI_DIR / 'effects.js').read_text(encoding='utf-8')}</script>")
+CSS = (UI_DIR / "style.css").read_text(encoding="utf-8")
+
+
+# --------------------------------------------------------------------------------------------------
+# Onglet Assistant
+# --------------------------------------------------------------------------------------------------
 class CacheMiss(Exception):
     """La réponse n'est pas dans le cache et les appels à l'API sont désactivés."""
 
@@ -42,64 +153,443 @@ class CacheOnlyLLM(LLMClient):
 
 
 retriever = Retriever()  # chargé une fois au démarrage (index BM25 + embeddings)
+# Préchauffage : la 1re recherche charge le modèle d'embeddings (~20 s) ; on la fait avant d'ouvrir la page.
+retriever.search("préchauffage", k=1)
+N_PAGES = len({(c["doc"], c["page"]) for c in retriever.chunks})
+
+# Frise : (clé d'étape envoyée par answer_question, libellé affiché)
+STEPS = [("search", f"Recherche dans {N_PAGES} pages"), ("retrieved", "Extraits retenus"),
+         ("generate", "Rédaction"), ("verify", "Vérification des citations")]
+STEP_INDEX = {key: i for i, (key, _) in enumerate(STEPS)}
+MIN_STEP_S = 0.8  # durée minimale d'affichage d'une étape : lisible même quand la réponse vient du cache
 
 
-def format_result(r: dict) -> str:
-    lines = [f"### Réponse\n\n{r['answer']}\n"]
-    if r["citations"]:
-        lines.append("### Citations\n\n| Document | Page | Extrait |\n|---|---|---|")
-        for c in r["citations"]:
-            quote = c["quote"].replace("|", "\\|").replace("\n", " ")
-            lines.append(f"| {c['doc']} – {DOC_NAMES.get(c['doc'], '?')} | {c['page']} | « {quote} » |")
-        lines.append("")
+def message_card(text: str) -> str:
+    return f'<div class="rk-card rk-reveal"><p class="rk-empty">{escape(text)}</p></div>'
 
-    lines.append("### Vérificateur de citations\n")
-    for i, attempt in enumerate(r["attempts"], start=1):
-        check = attempt["verification"]
-        verdict = "✅ acceptée" if check["ok"] else "❌ rejetée"
-        lines.append(f"**Tentative {i} : {verdict}**"
-                     + (f" — scores des extraits : {check['citation_scores']}" if check["citation_scores"] else ""))
-        lines.extend(f"- {p}" for p in check["problems"])
-        if not check["ok"]:
-            lines.append(f"- Réponse proposée : « {attempt['answer'].get('answer', '')} »")
-        lines.append("")
+
+def progress_html(current: int, details: dict[int, str]) -> str:
+    """Frise des 4 étapes : faites (dorées), en cours (pulsation), à venir (grises)."""
+    items = []
+    for i, (_, label) in enumerate(STEPS):
+        state = "done" if i < current else ("active" if i == current else "todo")
+        dot = ICON_DONE if state == "done" else ""
+        items.append(f'<div class="rk-step {state}"><span class="dot">{dot}</span><span class="bar"></span>'
+                     f'<div class="name">{escape(label)}</div><div class="detail">{escape(details.get(i, ""))}</div></div>')
+    return (f'<div class="rk-card active"><div class="rk-eyebrow">{ICON_SEARCH}Traitement en cours</div>'
+            f'<div class="rk-steps">{"".join(items)}</div></div>')
+
+
+def highlight_numbers(quote: str, answer: str) -> str:
+    """Extrait échappé, avec en doré les nombres repris dans la réponse (même règle que le vérificateur)."""
+    wanted, parts, last = numbers_in(answer), [], 0
+    for m in _NUMBER.finditer(quote):
+        if canonical_number(m.group()) in wanted:
+            parts += [escape(quote[last:m.start()]), f'<mark class="rk-num">{escape(m.group())}</mark>']
+            last = m.end()
+    parts.append(escape(quote[last:]))
+    return "".join(parts)
+
+
+def verifier_badges(r: dict) -> str:
+    """Badge du vérificateur + raison en clair."""
+    last = r["attempts"][-1]["verification"]
     if r["fallback_not_found"]:
-        lines.append("_Réponse non étayée après la nouvelle tentative : remplacée par « je ne trouve pas »._\n")
+        problems = "".join(f"<li>{escape(p)}</li>" for p in last["problems"])
+        rejected = escape(r["attempts"][-1]["answer"].get("answer", ""))
+        return (f'<span class="rk-badge amber">{ICON_WARN}Rejetée → je ne trouve pas</span>'
+                f'<div class="rk-reason">Réponse non étayée après {len(r["attempts"])} tentatives : '
+                f'le système préfère ne rien affirmer.<ul>{problems}</ul>'
+                f'Réponse proposée puis rejetée : « {rejected} »</div>')
+    if not r["found"]:  # « je ne trouve pas » donné par le LLM lui-même
+        return ('<span class="rk-badge">' + ICON_WARN + 'Information absente des extraits retrouvés</span>'
+                '<div class="rk-reason">Aucun passage ne répond à la question : l\'assistant ne répond pas '
+                'plutôt que d\'inventer.</div>')
+    scores = last["citation_scores"]
+    detail = (f"{len(scores)} extrait(s) retrouvé(s) mot pour mot sur la page citée (score minimal "
+              f"{min(scores):.0f}/100, seuil {QUOTE_MIN_SCORE}) ; chaque nombre de la réponse figure dans un extrait cité.")
+    retry = " Acceptée à la 2ᵉ tentative." if len(r["attempts"]) > 1 else ""
+    return (f'<span class="rk-badge ok">{ICON_CHECK}Citation vérifiée</span>'
+            f'<div class="rk-reason">{detail}{retry}</div>')
 
-    retrieved = ", ".join(f"{c['doc']} p.{c['page']}" for c in r["retrieved"])
-    lines.append(f"<sub>Extraits envoyés au LLM : {retrieved}<br>"
-                 f"{r['llm_calls']} appel(s) LLM, dont {r['cached_calls']} lu(s) depuis le cache · "
-                 f"tokens entrée {r['prompt_tokens']}, sortie {r['output_tokens']} · latence LLM {r['latency_s']} s</sub>")
-    return "\n".join(lines)
+
+def citation_card(c: dict, answer: str, i: int) -> str:
+    doc, page = c.get("doc", "?"), c.get("page")
+    name, desc = DOCS.get(doc, (doc, ""))
+    url = pdf_url(doc, page)
+    link = (f'<a class="rk-link" href="{escape(url)}" target="_blank" rel="noopener">Ouvrir le PDF à cette page ↗</a>'
+            if url else "")
+    return (f'<div class="rk-card rk-slide" style="--i:{i}"><div class="rk-cite-head"><div>'
+            f'<div class="rk-cite-doc">{ICON_DOC}{escape(name)}</div>'
+            f'<div class="rk-cite-sub">Document {escape(doc)} · {escape(desc)}</div></div>'
+            f'<div class="rk-page">p. {escape(str(page))}</div></div>'
+            f'<div class="rk-quote">« {highlight_numbers(c.get("quote", ""), answer)} »</div>{link}</div>')
 
 
-def ask(question: str, model: str, cache_only: bool) -> str:
+def render_result(r: dict, model: str, wall_s: float) -> str:
+    answer_cls = "rk-answer-text" + (" notfound" if not r["found"] else "")
+    price_in, price_out = prices_for(model)
+    cost = (r["prompt_tokens"] * price_in + r["output_tokens"] * price_out) / 1e6
+    cache_note = f" (dont {r['cached_calls']} depuis le cache)" if r["cached_calls"] else ""
+    meta = (f'<div class="rk-meta"><span>Modèle <b>{escape(model)}</b></span>'
+            f'<span>Appels LLM <b>{r["llm_calls"]}</b>{cache_note}</span>'
+            f'<span>Tokens <b>{thousands(r["prompt_tokens"])}</b> entrée · '
+            f'<b>{thousands(r["output_tokens"])}</b> sortie</span>'
+            f'<span>Temps <b>{decimal(wall_s, 1)} s</b> (appel LLM d\'origine : {decimal(r["latency_s"], 1)} s)</span>'
+            f'<span>Coût estimé <b>{decimal(cost, 4)} $</b></span></div>')
+    retrieved = " · ".join(f"{c['doc']} p.{c['page']}" for c in r["retrieved"])
+
+    html = [f'<div class="rk-card active rk-reveal"><div class="rk-eyebrow">{ICON_CHART}Réponse</div>'
+            f'<p class="{answer_cls}">{escape(r["answer"])}</p><div class="rk-badges">{verifier_badges(r)}</div>'
+            f'<details class="rk-details"><summary>Passages envoyés au modèle</summary>{escape(retrieved)}</details>'
+            f'{meta}</div>']
+    if r["citations"]:
+        html.append('<h2 class="rk-section rk-reveal">Sources citées</h2><div class="rk-grid">'
+                    + "".join(citation_card(c, r["answer"], i) for i, c in enumerate(r["citations"])) + "</div>")
+    return "".join(html)
+
+
+def ask(question: str, model: str, cache_only: bool):
+    """Générateur : affiche la frise étape par étape (étapes réelles du pipeline), puis la réponse."""
     question = (question or "").strip()
     if not question:
-        return "Saisir une question."
-    llm = (CacheOnlyLLM if cache_only else LLMClient)(model=model)
+        yield message_card("Saisir une question, ou en choisir une dans la liste.")
+        return
     try:
-        return format_result(answer_question(question, retriever, llm, mode="improved"))
-    except CacheMiss:
-        return ("Réponse absente du cache pour ce modèle (au moins un appel serait nécessaire). "
-                "Décocher « Cache seulement » pour interroger l'API.")
-    except (openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError) as exc:
-        return f"L'API est indisponible pour le moment ({type(exc).__name__}) : réessayer plus tard."
+        llm = (CacheOnlyLLM if cache_only else LLMClient)(model=model)
+    except SystemExit as exc:  # LLMClient refuse de démarrer sans LLM_API_KEY (ex. clone sans .env)
+        yield message_card(str(exc))
+        return
+
+    # Le pipeline tourne dans un fil séparé et signale chaque étape dans une file ; on l'affiche au fur et à mesure.
+    events, outcome = queue.Queue(), {}
+
+    def work():
+        try:
+            outcome["result"] = answer_question(question, retriever, llm, mode="improved",
+                                                on_step=lambda step, **info: events.put((step, info)))
+        except Exception as exc:  # transmis au fil principal ci-dessous
+            outcome["error"] = exc
+        finally:  # heure de fin mesurée ici : le temps affiché exclut les pauses d'affichage de la frise
+            events.put(("done", {"end": time.monotonic()}))
+
+    start = time.monotonic()
+    threading.Thread(target=work, daemon=True).start()
+    details, shown_at, elapsed = {}, 0.0, 0.0
+    while True:
+        step, info = events.get()
+        if step == "done":
+            elapsed = info["end"] - start  # temps réel de traitement
+            break
+        if step == "retrieved":
+            chunks = info["chunks"]
+            details[1] = f"{len(chunks)} extraits · {len({(c['doc'], c['page']) for c in chunks})} pages"
+        elif step == "generate":
+            details[2] = llm.model if info["attempt"] == 1 else "nouvelle tentative"
+            details.pop(3, None)
+        elif step == "verify":
+            details[3] = f"tentative {info['attempt']}"
+        time.sleep(max(0.0, MIN_STEP_S - (time.monotonic() - shown_at)))
+        yield progress_html(STEP_INDEX[step], details)
+        shown_at = time.monotonic()
+    time.sleep(max(0.0, MIN_STEP_S - (time.monotonic() - shown_at)))
+
+    error = outcome.get("error")
+    if isinstance(error, CacheMiss):
+        yield message_card("Réponse absente du cache pour ce modèle (au moins un appel serait nécessaire). "
+                           "Décocher « Cache seulement » dans les options pour interroger l'API.")
+    elif isinstance(error, (openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError)):
+        yield message_card(f"L'API est indisponible pour le moment ({type(error).__name__}) : réessayer plus tard.")
+    elif error:
+        raise error
+    else:
+        yield render_result(outcome["result"], llm.model, elapsed)
 
 
+def pick_question(choice: str) -> str:
+    """« Q11 · Quel multiple… » -> « Quel multiple… »."""
+    return choice.split(" · ", 1)[1] if choice and " · " in choice else (choice or "")
+
+
+# --------------------------------------------------------------------------------------------------
+# Onglet Évaluation : lu depuis outputs/ (ou outputs/<modèle>/)
+# --------------------------------------------------------------------------------------------------
+def eval_dirs() -> list[str]:
+    """Dossiers de outputs/ qui contiennent des réponses ou une évaluation, les plus récents d'abord."""
+    dirs = [d for d in [OUTPUTS, *sorted(p for p in OUTPUTS.glob("*") if p.is_dir())]
+            if any(d.glob("eval_*.csv")) or any(d.glob("answers_*.json"))]
+    dirs.sort(key=lambda d: max(f.stat().st_mtime for f in [*d.glob("eval_*.csv"), *d.glob("answers_*.json")]),
+              reverse=True)
+    return [d.relative_to(ROOT).as_posix() for d in dirs]
+
+
+def load_eval(folder: Path, mode: str, suffix: str) -> tuple[pd.DataFrame, str] | None:
+    """eval_<suffix>.csv (écrit par eval/eval.py) ; à défaut, même calcul à partir de answers_<mode>.json."""
+    answers = folder / f"answers_{mode}.json"
+    model = json.loads(answers.read_text(encoding="utf-8"))["meta"]["model"] if answers.exists() else "?"
+    csv = folder / f"eval_{suffix}.csv"
+    if csv.exists():
+        return pd.read_csv(csv, encoding="utf-8-sig"), model
+    if answers.exists():
+        gold = {g["id"]: g for g in json.loads((ROOT / "eval" / "gold.json").read_text(encoding="utf-8"))}
+        manual_path = ROOT / "eval" / "manual_review.json"
+        manual = json.loads(manual_path.read_text(encoding="utf-8")) if manual_path.exists() else {}
+        return evaluate(answers, mode, gold, {q["id"]: q["question"] for q in QUESTIONS}, manual)
+    return None
+
+
+def as_bool(v) -> bool | None:
+    if pd.isna(v):
+        return None
+    return v if isinstance(v, bool) else str(v).strip().lower() == "true"
+
+
+def stat_card(label: str, caption: str, before: tuple[int, int] | None, after: tuple[int, int] | None,
+              lower_is_better: bool = False) -> str:
+    """Chiffre clé : avant -> après, en compteurs animés (ui/effects.js) + barres dorées proportionnelles."""
+    def counter(v, cls):
+        if v is None:
+            return f'<span class="{cls}">–</span>'
+        n, total = v
+        return (f'<span class="{cls}"><span class="rk-count" data-to="{n}">{n}</span>'
+                f'<small>/{total}</small></span>')
+
+    def bar(v, cls):
+        width = 0 if not v or not v[1] else round(100 * v[0] / v[1])
+        return f'<div class="rk-bar {cls}"><i style="--w:{width}%"></i></div>'
+
+    delta = ""
+    if before and after and after[0] != before[0]:
+        d = after[0] - before[0]
+        good = (d < 0) if lower_is_better else (d > 0)
+        delta = f'<span class="rk-delta {"good" if good else "bad"}">{d:+d}</span>'
+    return (f'<div class="rk-card navy rk-stat rk-reveal"><div class="label">{label}</div>'
+            f'<div class="values">{counter(before, "before")}<span class="arrow">→</span>{counter(after, "after")}{delta}</div>'
+            f'<div class="rk-bars">{bar(before, "before")}{bar(after, "after")}</div>'
+            f'<div class="caption">{caption}</div></div>')
+
+
+def render_eval(folder_name: str | None) -> str:
+    if not folder_name:
+        return ('<div class="rk-card rk-reveal"><p class="rk-empty">Aucune évaluation dans <code>outputs/</code> '
+                'pour l\'instant. Pour la produire :<br><code>python -m src.pipeline --mode baseline</code><br>'
+                '<code>python -m src.pipeline --mode improved</code><br><code>python eval/eval.py</code><br>'
+                'puis « Actualiser ».</p></div>')
+    folder = ROOT / folder_name
+    runs = {mode: load_eval(folder, mode, suffix) for mode, suffix in (("baseline", "before"), ("improved", "after"))}
+    dfs = {m: (v[0] if v else None) for m, v in runs.items()}
+    model = next((v[1] for v in runs.values() if v), "?")
+
+    def count(df, col):
+        if df is None:
+            return None
+        vals = [as_bool(v) for v in df[col]]
+        return sum(v is True for v in vals), sum(v is not None for v in vals)
+
+    def inventions(df):  # sur le nombre de questions : la barre montre la part de réponses inventées
+        return None if df is None else (sum(as_bool(v) is True for v in df["invention"]), len(df))
+
+    b, a = dfs["baseline"], dfs["improved"]
+    html = [f'<p class="rk-lead">Dossier <b>{escape(folder_name)}</b> · modèle <b>{escape(model)}</b>. '
+            'Avant = recherche + LLM, réponse acceptée telle quelle. Après = même chaîne + vérificateur de '
+            'citations (une nouvelle tentative, sinon « je ne trouve pas »). Réponses attendues rédigées à la main.</p>',
+            '<div class="rk-stats">',
+            stat_card("Bonnes réponses", "réponse complète, ou « je ne trouve pas » quand il le faut",
+                      count(b, "correct"), count(a, "correct")),
+            stat_card("Bonnes sources", "citation valide sur une page attendue (questions à réponse)",
+                      count(b, "good_source"), count(a, "good_source")),
+            stat_card("Inventions", "affirmation sans appui dans les documents : objectif 0",
+                      inventions(b), inventions(a), lower_is_better=True),
+            "</div>"]
+
+    # Tableau de synthèse : mêmes indicateurs que eval/eval.py (summarize)
+    sums = {m: summarize(df, model) for m, df in dfs.items() if df is not None}
+    keys = list(next(iter(sums.values())).keys()) if sums else []
+    rows = "".join(f'<tr><td>{escape(k)}</td><td class="num">{escape(sums.get("baseline", {}).get(k, "–"))}</td>'
+                   f'<td class="num">{escape(sums.get("improved", {}).get(k, "–"))}</td></tr>' for k in keys)
+    html.append('<h2 class="rk-section">Tableau avant / après</h2>'
+                f'<div class="rk-card"><table class="rk-table"><tr><th>Indicateur</th><th>Avant</th><th>Après</th></tr>'
+                f'{rows}</table></div>')
+
+    # Détail par question
+    def mark(v, invert=False):
+        v = as_bool(v)
+        if v is None:
+            return '<span class="na">–</span>'
+        good = (not v) if invert else v
+        return f'<span class="{"yes" if good else "no"}">{"oui" if v else "non"}</span>'
+
+    qtext = {q["id"]: q["question"] for q in QUESTIONS}
+    by_q = {m: df.set_index("Q") for m, df in dfs.items() if df is not None}
+    lines = []
+    for qid in sorted(qtext):
+        cells = [f'<td class="num">Q{qid}</td><td>{escape(qtext[qid][:78])}{"…" if len(qtext[qid]) > 78 else ""}</td>']
+        for m in ("baseline", "improved"):
+            row = by_q[m].loc[qid] if m in by_q and qid in by_q[m].index else None
+            cells.append("<td>–</td><td>–</td>" if row is None else
+                         f"<td>{mark(row['correct'])}</td><td>{mark(row['invention'], invert=True)}</td>")
+        after = by_q.get("improved")
+        reason = after.loc[qid]["raison"] if after is not None and qid in after.index else ""
+        cells.append(f'<td style="color:var(--muted);font-size:15px">{escape("" if pd.isna(reason) else str(reason))}</td>')
+        lines.append(f"<tr>{''.join(cells)}</tr>")
+    html.append('<h2 class="rk-section">Par question</h2><div class="rk-card"><table class="rk-table"><tr><th>Q</th>'
+                '<th>Question</th><th>Avant : bonne</th><th>Avant : invention</th><th>Après : bonne</th>'
+                f'<th>Après : invention</th><th>Motif (après)</th></tr>{"".join(lines)}</table></div>')
+    return "".join(html)
+
+
+def refresh_eval():
+    dirs = eval_dirs()
+    value = dirs[0] if dirs else None
+    return gr.Dropdown(choices=dirs, value=value), render_eval(value)
+
+
+# --------------------------------------------------------------------------------------------------
+# Onglet Corpus
+# --------------------------------------------------------------------------------------------------
+@functools.lru_cache(maxsize=1)
+def corpus_stats() -> dict[str, dict]:
+    """Nombre de pages et pages en image de chaque PDF (même analyse que scripts/find_image_pages.py)."""
+    stats = {}
+    for doc_id, (filename, _, expected_pages) in CORPUS.items():
+        path = PDF_DIR / filename
+        if not path.exists():
+            stats[doc_id] = {"pages": expected_pages, "image_pages": [], "partial": [], "missing": True}
+            continue
+        with pymupdf.open(path) as doc:
+            n_pages = len(doc)
+        rows = analyse_pdf(path, doc_id)
+        stats[doc_id] = {"pages": n_pages, "missing": False,
+                         "image_pages": [r for r in rows if r["category"] == 1],
+                         "partial": [r for r in rows if r["category"] == 2]}
+    return stats
+
+
+def render_corpus() -> str:
+    cards = []
+    for i, (doc_id, s) in enumerate(corpus_stats().items()):
+        name, desc = DOCS[doc_id]
+        local = pdf_url(doc_id)
+        links = (f'<a class="rk-link" href="{escape(local)}" target="_blank" rel="noopener">Ouvrir le PDF ↗</a>'
+                 if not s["missing"] else '<span class="rk-cite-sub">PDF absent : python scripts/download_pdfs.py</span>')
+        links += f'<a class="rk-link" href="{escape(CORPUS[doc_id][1])}" target="_blank" rel="noopener">Source officielle ↗</a>'
+        cards.append(f'<div class="rk-card rk-slide" style="--i:{i}"><div class="rk-doc-letter">{doc_id}</div>'
+                     f'<div class="rk-doc-name">{escape(name)}</div><div class="rk-doc-desc">{escape(desc)}</div>'
+                     f'<div class="rk-doc-figs"><div><span>{s["pages"]}</span>pages</div>'
+                     f'<div><span>{len(s["image_pages"])}</span>pages en image</div>'
+                     f'<div><span>{len(s["partial"])}</span>avec image non lue</div></div>'
+                     f'<div class="rk-doc-links">{links}</div></div>')
+    return f'<div class="rk-grid" style="grid-template-columns:repeat(2,1fr)">{"".join(cards)}</div>'
+
+
+@functools.lru_cache(maxsize=None)
+def page_thumbnail(doc_id: str, page: int) -> Image.Image:
+    with pymupdf.open(PDF_DIR / CORPUS[doc_id][0]) as doc:
+        pix = doc[page - 1].get_pixmap(dpi=60)
+    return Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+
+
+def image_gallery(choice: str) -> list[tuple[Image.Image, str]]:
+    doc_id = (choice or "A")[0]
+    s = corpus_stats().get(doc_id)
+    if not s or s["missing"]:
+        return []
+    return [(page_thumbnail(doc_id, r["page"]), f"p. {r['page']}" + (f" · {r['known']}" if r["known"] else ""))
+            for r in s["image_pages"]]
+
+
+# --------------------------------------------------------------------------------------------------
+# Mise en page
+# --------------------------------------------------------------------------------------------------
 default_model = os.getenv("LLM_MODEL", "gemini-3.8-flash")
-with gr.Blocks(title="Assistant RAG fiable") as demo:
-    gr.Markdown("# Assistant RAG fiable\nRéponses tirées uniquement des 4 PDF du corpus, avec page et extrait "
-                "cité, vérifiées automatiquement. Sinon : « je ne trouve pas ».")
-    question = gr.Dropdown(QUESTIONS, value=QUESTIONS[0], label="Question (choisir ou taper)",
-                           allow_custom_value=True)
-    with gr.Row():
-        model = gr.Dropdown(sorted({default_model, "gemini-3.8-flash", "gemini-3.1-flash-lite"}),
-                            value=default_model, label="Modèle", allow_custom_value=True)
-        cache_only = gr.Checkbox(value=False, label="Cache seulement (aucun appel à l'API)")
-    button = gr.Button("Répondre", variant="primary")
-    output = gr.Markdown()
-    button.click(ask, inputs=[question, model, cache_only], outputs=output)
+DOC_CHOICES = [f"{d} · {DOCS[d][0]}" for d in DOCS]
+HEADER = ('<header class="rk-header"><div class="rk-kicker">Due diligence · analyse de documents financiers</div>'
+          '<h1>Assistant de due diligence <em>documentaire</em></h1>'
+          '<p>Réponses sourcées, vérifiées, sans invention · par <b>Fedi Limem</b></p>'
+          f'<div class="rk-facts"><span><b>{len(CORPUS)}</b>documents publics</span>'
+          f'<span><b>{N_PAGES}</b>pages indexées</span>'
+          f'<span><b>{len(QUESTIONS)}</b>questions de test</span></div></header>')
+
+with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
+    gr.HTML(HEADER)
+    run_requested = gr.State(False)  # lien direct ?run=1 : poser la question dès l'ouverture
+
+    with gr.Tabs() as tabs:
+        with gr.Tab("Assistant", id="assistant"):
+            gr.HTML('<p class="rk-lead" style="margin-top:30px">Chaque réponse s\'appuie uniquement sur les quatre '
+                    'documents, avec la page et l\'extrait cité, contrôlés automatiquement. Sinon : '
+                    '« je ne trouve pas ».</p>')
+            preset = gr.Dropdown(QUESTION_CHOICES, value=None, label="Les 20 questions du test",
+                                 info="Choisir une question la recopie dans le champ ci-dessous")
+            question = gr.Textbox(label="Question", lines=2, max_lines=5,
+                                  placeholder="Ex. : Quel est le chiffre d'affaires consolidé de BIOSYNEX en 2024 ?")
+            with gr.Row(equal_height=True):
+                submit = gr.Button("Répondre", variant="primary", size="lg", scale=0, min_width=180)
+                clear = gr.Button("Effacer", variant="secondary", size="lg", scale=0, min_width=140)
+            with gr.Accordion("Options", open=False):
+                with gr.Row():
+                    model = gr.Dropdown(sorted({default_model, "gemini-3.8-flash", "gemini-3.1-flash-lite"}),
+                                        value=default_model, label="Modèle", allow_custom_value=True)
+                    cache_only = gr.Checkbox(value=False, label="Cache seulement (aucun appel à l'API)")
+            output = gr.HTML()
+
+        with gr.Tab("Évaluation", id="eval"):
+            gr.HTML('<h2 class="rk-section">Avant / après le vérificateur de citations</h2>')
+            with gr.Row(equal_height=True):
+                eval_dir = gr.Dropdown(eval_dirs(), label="Dossier de résultats", scale=4)
+                eval_refresh = gr.Button("Actualiser", variant="secondary", scale=0, min_width=150)
+            eval_html = gr.HTML()
+
+        with gr.Tab("Corpus", id="corpus"):
+            gr.HTML('<h2 class="rk-section">Quatre documents publics</h2>'
+                    '<p class="rk-lead">Texte extrait page par page avec PyMuPDF, sans OCR : le contenu des pages '
+                    'en image (tableaux scannés, graphiques) est invisible pour l\'assistant.</p>')
+            corpus_html = gr.HTML()
+            gr.HTML('<h2 class="rk-section">Pages en image, non lues</h2>'
+                    '<p class="rk-lead">Images couvrant au moins 30 % de la page, avec moins de 800 caractères '
+                    'de texte extractible (détail : outputs/image_pages.md).</p>')
+            doc_pick = gr.Radio(DOC_CHOICES, value=DOC_CHOICES[0], label="Document")
+            gallery = gr.Gallery(label="Pages en image", columns=5, height="auto", object_fit="contain",
+                                 show_label=False)
+
+    # Événements (show_progress="hidden" : la frise remplace l'indicateur de chargement de Gradio)
+    preset.change(pick_question, preset, question)
+    submit.click(ask, [question, model, cache_only], output, show_progress="hidden")
+    question.submit(ask, [question, model, cache_only], output, show_progress="hidden")
+    clear.click(lambda: (None, "", ""), None, [preset, question, output])
+    eval_dir.change(render_eval, eval_dir, eval_html)
+    eval_refresh.click(refresh_eval, None, [eval_dir, eval_html])
+    doc_pick.change(image_gallery, doc_pick, gallery)
+
+    def on_load(request: gr.Request):
+        """Liens directs pour la présentation : ?q=11&run=1&cache=1&model=..., ?tab=eval, ?tab=corpus."""
+        params = request.query_params if request else {}
+        q_param = params.get("q", "")
+        choice = QUESTION_CHOICES[int(q_param) - 1] if q_param.isdigit() and 1 <= int(q_param) <= 20 else None
+        return (gr.Tabs(selected=params.get("tab", "assistant")), choice,
+                pick_question(choice) if choice else q_param, params.get("model", default_model),
+                params.get("cache") == "1", params.get("run") == "1")
+
+    def run_if_requested(requested: bool, text: str, model_name: str, cached: bool):
+        if requested:
+            yield from ask(text, model_name, cached)
+
+    demo.load(on_load, None, [tabs, preset, question, model, cache_only, run_requested]).then(
+        run_if_requested, [run_requested, question, model, cache_only], output, show_progress="hidden")
+    # Chargements indépendants : l'onglet Assistant n'attend pas le rendu des autres.
+    demo.load(refresh_eval, None, [eval_dir, eval_html])
+    demo.load(lambda: (render_corpus(), image_gallery(DOC_CHOICES[0])), None, [corpus_html, gallery])
+
+corpus_stats()  # analyse des PDF une seule fois, au démarrage (quelques secondes)
+
+
+def launch(port: int = 7860, block: bool = True) -> None:
+    """Thème, CSS et JS sont passés ici (API Gradio 6) ; data/pdfs est servi pour les liens « #page=N »."""
+    demo.launch(server_port=port, prevent_thread_lock=not block, theme=build_theme(), css=CSS, head=HEAD,
+                allowed_paths=[str(PDF_DIR)], footer_links=[])
+
 
 if __name__ == "__main__":
-    demo.launch()
+    parser = argparse.ArgumentParser(description="Démo Gradio de l'assistant")
+    parser.add_argument("--port", type=int, default=7860)
+    launch(parser.parse_args().port)
