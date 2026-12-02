@@ -507,7 +507,7 @@ HEADER = ('<header class="rk-header"><div class="rk-kicker">Due diligence · ana
           '<h1>Assistant de due diligence <em>documentaire</em></h1>'
           '<p>Réponses sourcées, vérifiées, sans invention · par <b>Fedi Limem</b></p>'
           f'<div class="rk-facts"><span><b>{len(CORPUS)}</b>documents publics</span>'
-          f'<span><b>{N_PAGES}</b>pages indexées</span>'
+          f'<span><b>{N_PAGES}</b>pages indexées sur {sum(s["pages"] for s in corpus_stats().values())}</span>'
           f'<span><b>{len(QUESTIONS)}</b>questions de test</span></div></header>')
 
 with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
