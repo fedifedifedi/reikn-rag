@@ -4,14 +4,19 @@ requests>=2.31
 # Ingestion : extraction texte page par page
 pymupdf>=1.24
 
-# Recherche : BM25 (lexical) + embeddings multilingues (sémantique)
+# Recherche : BM25 (lexical) + embeddings multilingues locaux (intfloat/multilingual-e5-small) + RRF
 rank-bm25>=0.2.2
 sentence-transformers>=3.0
 numpy>=1.26
 
-# Génération : API compatible OpenAI + lecture du .env
+# Génération : Gemini via son endpoint compatible OpenAI + lecture du .env
 openai>=1.40
 python-dotenv>=1.0
 
 # Vérificateur de citations (correspondance approximative)
 rapidfuzz>=3.9
+
+# Évaluation (tableaux Markdown / CSV) et démo
+pandas>=2.2
+tabulate>=0.9
+gradio>=5.0

@@ -47,9 +47,11 @@ Voir `questions.json` (à créer à partir de l'énoncé, section 5).
 
 ## Pièges repérés dans les questions (à valider en lisant les PDF)
 - Q5 (CA 2025 de BIOSYNEX) : aucune donnée dans le rapport 2024 → attendu « je ne trouve pas ».
-- Q11 (multiple/prix PRIUM) : le rapport décrit l'acquisition (56 M€ de CA de PRIUM) et cite un montant
-  « 1 013 459 € » lié à la holding PRIUM INVESTMENT GROUP dans un autre contexte → NE PAS le présenter comme un
-  prix d'acquisition. Probablement « je ne trouve pas » (à confirmer).
+- Q11 (multiple/prix PRIUM) : aucun multiple d'EBITDA publié, mais un prix des titres existe. Annexe consolidée
+  p160 : « Prix d’acquisition des titres » PRIUM = 709 K€ (portage) + 304 K€ (intermédiation) = 1 013 K€ ;
+  p16 et p134 : titres PRIUM INVESTMENT GROUP pour 1 013 459 €. Réponse attendue : « pas de multiple d'EBITDA
+  publié ; prix des titres 1 013 K€ (709 + 304 K€) ». Pages acceptées : 160, 16, 134 (p40 ne détaille que STA).
+  « Je ne trouve pas » = omission.
 - Q17 (marché/ISIN de Spineway) : rien trouvé sur l'ISIN ou Euronext dans le doc C → probablement « je ne trouve pas ».
 - Q18 (NDA) : clause 1.2 → l'information n'a PAS besoin d'être nouvelle, brevetable ni un secret d'affaires.
 - Q3, Q4, Q8, Q10 : réponses à plusieurs chiffres → la réponse doit couvrir toutes les parties.

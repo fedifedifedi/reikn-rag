@@ -4,6 +4,10 @@
 # Données téléchargées / générées (reproductibles via scripts/download_pdfs.py et src/ingest.py)
 data/pdfs/
 data/pages.jsonl
+data/index/
+
+# Cache disque des réponses LLM
+.cache/
 
 # Python
 __pycache__/

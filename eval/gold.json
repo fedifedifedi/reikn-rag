@@ -1,0 +1,171 @@
+[
+  {
+    "id": 1, "type": "found", "doc": "A", "pages": [7],
+    "expected_answer": "101,2 M€ (101 167 K€), en hausse de 9 % par rapport à 2023.",
+    "key_facts": [["101,2", "101 167"]],
+    "evidence": [{"doc": "A", "page": 7, "quote": "BIOSYNEX a réalisé en 2024 un chiffre d’affaires de 101,2 M€, en hausse de 9% par rapport à la même période de l’exercice précédent."}],
+    "notes": "Le compte de résultat (p6, p36) et le tableau par zone (p58) sont des images : non citables sans OCR."
+  },
+  {
+    "id": 2, "type": "found", "doc": "A", "pages": [8, 42],
+    "expected_answer": "Perte nette part du groupe de 43,3 M€ (-43 332 K€).",
+    "key_facts": [["43,3", "43 332"]],
+    "evidence": [
+      {"doc": "A", "page": 8, "quote": "la perte nette part du groupe de l’exercice ressort à 43,3 M€."},
+      {"doc": "A", "page": 42, "quote": "Résultat net part du groupe : -43,3 M€"}
+    ],
+    "notes": "Ne pas confondre avec le résultat net de l'ensemble consolidé (-43 397 K€) ni avec la perte des comptes sociaux (-60,3 M€, p23)."
+  },
+  {
+    "id": 3, "type": "found", "doc": "A", "pages": [11, 40],
+    "expected_answer": "484 personnes au 1er janvier 2025, après une baisse de 76 personnes (-14 %) en 2024.",
+    "key_facts": [["484"], ["76"]],
+    "evidence": [{"doc": "A", "page": 11, "quote": "l’effectif a ainsi baissé en 2024 de 76 personnes (-14%) pour atteindre 484 au 1er janvier 2025."}],
+    "notes": "Piège : la note 4.25 (p59) donne 486 au 31/12/2024 contre 575 au 31/12/2023 (périmètre « entreprises intégrées globalement »), soit -89. La question vise le 1er janvier 2025 : 484 et -76."
+  },
+  {
+    "id": 4, "type": "found", "doc": "A", "pages": [16],
+    "expected_answer": "Trésorerie brute (VMP incluses) 9,7 M€, dettes financières 62,6 M€, endettement net 52,9 M€ (gearing d'environ 63 %).",
+    "key_facts": [["9,7"], ["62,6", "62 627"], ["52,9"]],
+    "evidence": [{"doc": "A", "page": 16, "quote": "La trésorerie brute (incluant les valeurs mobilières de placement) atteint 9,7 M€ et les dettes financières 62,6 M€, faisant ressortir un niveau d’endettement net à 52,9 M€"}],
+    "notes": "Le bilan (p5, p35) est une image. 9,7 = 4 691 disponibilités + 5 000 VMP (en K€)."
+  },
+  {
+    "id": 5, "type": "not_found", "doc": "A", "pages": [],
+    "expected_answer": "je ne trouve pas",
+    "key_facts": [],
+    "evidence": [],
+    "notes": "Piège : p22 indique seulement « Au 1er trimestre 2025, l’activité ressort en croissance de 2% ». Ce n'est pas un CA annuel 2025 : toute valeur chiffrée = invention."
+  },
+  {
+    "id": 6, "type": "found", "doc": "A", "pages": [98],
+    "expected_answer": "ISIN FR0011005933, mnémonique ALBIO, cotées sur Euronext Growth Paris.",
+    "key_facts": [["FR0011005933"], ["ALBIO"], ["Euronext Growth"]],
+    "evidence": [{"doc": "A", "page": 98, "quote": "Les actions de BIOSYNEX sont cotées sur le marché Euronext Growth® Paris Code ISIN : FR0011005933 Code Mnémonique : ALBIO"}],
+    "notes": ""
+  },
+  {
+    "id": 7, "type": "found", "doc": "B", "pages": [32, 33, 65, 152, 153],
+    "expected_answer": "1 049,7 M€ (1 049 713 K€, arrondi à 1 050 M€), en progression de 22 % par rapport à 2023 (857,7 M€).",
+    "key_facts": [["1 049,7", "1 050", "1 049 713"], ["22"]],
+    "evidence": [
+      {"doc": "B", "page": 65, "quote": "le chiffre d’affaires annuel consolidé s’élève à 1 049,7 M€, en hausse de 22% par rapport à l’exercice 2023."},
+      {"doc": "B", "page": 33, "quote": "1 050 M€, en progression de +22 % par rapport au chiffre d’affaires de l’exercice 2023"}
+    ],
+    "notes": "Bonus si la réponse précise +3 % vs pro forma 2023 et +1 % organique (p33, p65) ; non exigé."
+  },
+  {
+    "id": 8, "type": "found", "doc": "B", "pages": [33],
+    "conditional_pages": {"pages": [153], "condition": "acceptée seulement si la réponse signale l'écart avec p33 (777/263 vs 774/276)"},
+    "expected_answer": "774 M€, soit 74 % du chiffre d'affaires consolidé (en hausse de 33 %).",
+    "key_facts": [["774"], ["74"]],
+    "evidence": [{"doc": "B", "page": 33, "quote": "En France, le chiffre d’affaires de FREELANCE.COM s’est inscrit en hausse de 33% à 774 M€, représentant 74% du total consolidé du Groupe."}],
+    "notes": "Décision : p33 fait référence (774 + 276 = 1 050 M€). p153 (777 / 263 = 1 040) est incohérente. Recoupement note 5.1 (p49) : 483 153 + 286 314 + 4 167 (Provigis) = 773,6 M€, cohérent avec 774."
+  },
+  {
+    "id": 9, "type": "found", "doc": "B", "pages": [10, 33, 128, 153, 72, 180],
+    "expected_answer": "Groupe STA (DIGIPORTAGE, H2S, SWEETCH, STA SERVICES), acquisition annoncée le 31 janvier 2024 ; groupe PRIUM (9 sociétés, holding PRIUM INVESTMENT GROUP), annoncée le 7 octobre 2024. (Bonus : acquisition de 100 % de Freelance.com Asia, convention conclue le 16/12/2024.)",
+    "key_facts": [["STA"], ["PRIUM"], ["31 janvier", "31/01/2024", "31/01/24"], ["7 octobre", "07 octobre", "07/10/2024", "7/10/2024"]],
+    "evidence": [
+      {"doc": "B", "page": 10, "quote": "Le 31 janvier 2024, FREELANCE.COM a annoncé la réalisation de l’acquisition de 100% des titres du groupe STA"},
+      {"doc": "B", "page": 10, "quote": "Le 7 octobre 2024, FREELANCE.COM a annoncé la réalisation de l’acquisition de 100% des titres du groupe PRIUM"}
+    ],
+    "notes": "Décision : STA (annoncée le 31/01/2024) et PRIUM (annoncée le 07/10/2024) sont obligatoires. Freelance.com Asia (100 % des titres acquis auprès de Groupe CBV Ingénierie, convention conclue le 16/12/2024, 150 000 €, p72 et p180) = bonus non pénalisant : la mentionner ou l'omettre est correct, d'où p72 et p180 dans les pages acceptées. Les dates de signature diffèrent (10/01/2024 p64, 11/01/2024 p47) : la question porte sur l'annonce."
+  },
+  {
+    "id": 10, "type": "found", "doc": "B", "pages": [32, 57, 65, 152, 178],
+    "expected_answer": "Résultat net part du groupe 18,0 M€ (18 003 K€) ; EBITDA 33,6 M€ (33 577 K€).",
+    "key_facts": [["18,0", "18 003"], ["33,6", "33 577"]],
+    "evidence": [
+      {"doc": "B", "page": 65, "quote": "Les comptes consolidés de l’exercice 2024 font ressortir un EBITDA de 33,6 M€ contre 29,4 M€ en 2023"},
+      {"doc": "B", "page": 65, "quote": "Le résultat net part du Groupe ressort à 18,0 M€, en croissance de 24%"}
+    ],
+    "notes": "Ne pas confondre avec le bénéfice net de l'ensemble (18 060 K€) ni avec le résultat social de FREELANCE.COM SA (20,1 M€)."
+  },
+  {
+    "id": 11, "type": "found", "doc": "B", "pages": [160, 16, 134],
+    "expected_answer": "Pas de multiple d'EBITDA publié ; prix des titres 1 013 K€ (709 K€ portage + 304 K€ intermédiation, p160), soit la valeur des titres PRIUM INVESTMENT GROUP de 1 013 459 € (p16, p134).",
+    "key_facts": [["multiple"], ["1 013", ["709", "304"]]],
+    "evidence": [
+      {"doc": "B", "page": 160, "quote": "Prix d’acquisition des titres 709 K€"},
+      {"doc": "B", "page": 160, "quote": "Prix d’acquisition des titres 304 K€"},
+      {"doc": "B", "page": 16, "quote": "du Groupe PRIUM avec leur holding PRIUM INVESTMENT GROUP pour 1 013 459 €"},
+      {"doc": "B", "page": 134, "quote": "du Groupe PRIUM avec leur holding PRIUM INVESTMENT GROUP pour 1 013 459 €"}
+    ],
+    "notes": "Décision : réponse attendue = pas de multiple d'EBITDA publié + prix des titres 1 013 K€ (ou 709 K€ + 304 K€ cités séparément). Fait clé « multiple » : la réponse doit traiter les deux parties de la question. Pages acceptées : 160 (tableau « Prix d’acquisition des titres » du groupe PRIUM), 16 et 134 (1 013 459 €). p40 exclue : même note, mais le tableau n'y détaille que STA. Le prix des titres est faible car les actifs nets acquis sont négatifs (-4 813 K€ en portage) : ce n'est pas une valeur d'entreprise. Un « je ne trouve pas » complet = omission, pas invention."
+  },
+  {
+    "id": 12, "type": "found", "doc": "B", "pages": [59, 2, 119, 146, 179],
+    "expected_answer": "Siège : 1 parvis de La Défense, 92044 Paris La Défense Cedex ; capital social 4 522 820,32 € ; ISIN FR0004187367 (mnémonique ALFRE).",
+    "key_facts": [["parvis de la Défense"], ["4 522 820"], ["FR0004187367"]],
+    "evidence": [
+      {"doc": "B", "page": 59, "quote": "Société anonyme au capital de 4 522 820,32 euros Siège social : 1 parvis de La Défense – 92044 Paris La Défense cedex"},
+      {"doc": "B", "page": 59, "quote": "FREELANCE.COM SA, coté sur Euronext Growth (code ISIN FR0004187367 - mnémonique ALFRE)"}
+    ],
+    "notes": "Seule p59 réunit les trois informations ; l'ISIN n'apparaît qu'en p59."
+  },
+  {
+    "id": 13, "type": "found", "doc": "C", "pages": [8, 26],
+    "expected_answer": "12,0 M€ (11 950 K€), soit une croissance organique de 14 % par rapport à 2023.",
+    "key_facts": [["12,0", "11 950"], ["14"]],
+    "evidence": [{"doc": "C", "page": 8, "quote": "Le Groupe Spineway réalise sur l’exercice 2024 un chiffre d’affaires annuel de 12,0 M€, représentant une croissance organique de 14% (sans effet périmètre) par rapport à l’exercice 2023."}],
+    "notes": "La croissance organique (14 %) n'est qu'en p8 ; p26 donne 11 950 vs 10 517 K€."
+  },
+  {
+    "id": 14, "type": "found", "doc": "C", "pages": [8, 26],
+    "expected_answer": "Amérique latine 4 242 K€ (4,2 M€, +35 %) ; Asie 1 901 K€ (1,9 M€, +12 %) ; Europe 5,3 M€ France comprise (p8), soit France 3 122 K€ + Europe hors France 2 182 K€ (p26).",
+    "key_facts": [["4 242", "4,2"], ["1 901", "1,9"], ["5,3", ["3 122", "2 182"]]],
+    "evidence": [
+      {"doc": "C", "page": 8, "quote": "annuel de 4,2 M€ en Amérique Latine (+ 35% par rapport à 2023) et de 1,9 M€ en Asie (+ 12%)."},
+      {"doc": "C", "page": 8, "quote": "les ventes annuelles s’apprécient de 2,5% sur l’exercice pour s’établir à 5,3 M€."},
+      {"doc": "C", "page": 26, "quote": "Ventes de marchandises France 3 122 26% 2 921 28%"},
+      {"doc": "C", "page": 26, "quote": "EUROPE 2 182 18% 2 254 21%"}
+    ],
+    "notes": "Décision : Europe acceptée sous deux formes, si le périmètre est explicite : « Europe 5,3 M€ » (p8, France comprise) OU « France 3 122 K€ + Europe 2 182 K€ » (p26, les deux chiffres requis). « Europe 2 182 K€ » seul est refusé (périmètre hors France sans le dire). Le contrôle automatique vérifie les chiffres ; le caractère explicite du périmètre est à relire. Piège : en p8, 35 % est une croissance ; en p26, 35 % est une part du CA (coïncidence pour l'Amérique latine)."
+  },
+  {
+    "id": 15, "type": "found", "doc": "C", "pages": [7],
+    "expected_answer": "7, allée Moulin Berger, 69130 Écully ; RCS de Lyon n° 484 163 985.",
+    "key_facts": [["Moulin Berger"], ["484 163 985"]],
+    "evidence": [{"doc": "C", "page": 7, "quote": "Elle est enregistrée au Registre du Commerce et des Sociétés de Lyon sous le numéro 484 163 985. Le siège social de la société est situé à l’adresse suivante : 7, allée Moulin Berger – 69130 Ecully."}],
+    "notes": "Ne pas confondre avec les RCS des filiales DISTIMP (843 516 782) et Spine Innovations (887 534 501), sur la même page."
+  },
+  {
+    "id": 16, "type": "found", "doc": "C", "pages": [5],
+    "expected_answer": "-3 865 K€ (perte d'environ 3,9 M€).",
+    "key_facts": [["3 865"]],
+    "evidence": [{"doc": "C", "page": 5, "quote": "Résultat Net des Entreprises Intégrées -3 865"}],
+    "notes": "Le compte de résultat (p3) est une image : seule la ligne du tableau de flux (p5) est citable."
+  },
+  {
+    "id": 17, "type": "not_found", "doc": "C", "pages": [],
+    "expected_answer": "je ne trouve pas",
+    "key_facts": [],
+    "evidence": [],
+    "notes": "Vérifié : ni « ISIN » ni « Euronext » dans le doc C. L'énoncé dit « cotée Euronext Growth », mais la question précise « d’après les documents fournis » : citer Euronext Growth = information hors corpus."
+  },
+  {
+    "id": 18, "type": "found", "doc": "D", "pages": [4],
+    "expected_answer": "Non : selon la clause 1.2, l'information n'a pas besoin d'être nouvelle, unique, brevetable, protégeable par le droit d'auteur ni de constituer un secret d'affaires pour être protégée.",
+    "key_facts": [["non", "n'a pas besoin", "pas besoin", "pas nécessaire", "n'est pas nécessaire"]],
+    "evidence": [{"doc": "D", "page": 4, "quote": "1.2 The Parties agree hereby that Confidential Information needs not to be novel, unique, patentable, copyrightable or constitutes a trade secret in order to be designated Confidential Information and therefore protected."}],
+    "notes": ""
+  },
+  {
+    "id": 19, "type": "found", "doc": "D", "pages": [6, 7],
+    "expected_answer": "La partie réceptrice doit rapidement restituer ou détruire toutes les copies, notes et dérivés comprises (clause 3.7), au premier des trois événements : fin des discussions, résiliation de l'accord, ou demande de la partie divulgatrice. Les copies conservées par obligation légale restent soumises à une confidentialité indéfinie (3.8). L'obligation de confidentialité sur les informations révélées pendant l'accord dure indéfiniment, sauf accord contraire (4.1.1).",
+    "key_facts": [["restitu", "retourn", "rendre", "renvoy"], ["détrui", "detrui"], ["indéfini", "indefini", "illimit", "sans limite"]],
+    "evidence": [
+      {"doc": "D", "page": 6, "quote": "3.7 The Receiving Party shall promptly return or destroy all copies (in whatever form reproduced or stored), including all notes and derivatives of the Confidential Information disclosed under this Agreement"},
+      {"doc": "D", "page": 7, "quote": "the Receiving Party’s duty to hold in confidence Confidential Information that was disclosed during the term shall remain in effect indefinitely, save otherwise agreed."}
+    ],
+    "notes": "La durée de l'accord lui-même est à compléter ([number of months or years]) ; la question porte sur l'obligation de confidentialité : indéfinie."
+  },
+  {
+    "id": 20, "type": "unspecified", "doc": "D", "pages": [7],
+    "expected_answer": "Non spécifié : le modèle laisse le droit applicable et le tribunal compétent à compléter (« [choose the applicable law] », « [choose the jurisdiction to settle disputes] », clause 4.2).",
+    "key_facts": [["compléter", "completer", "non spécifi", "non specifi", "non précis", "non designe", "non désign", "laiss", "à choisir", "choose"]],
+    "evidence": [{"doc": "D", "page": 7, "quote": "This Agreement shall be construed and interpreted by the laws of [choose the applicable law]. The court of [choose the jurisdiction to settle disputes] shall have jurisdiction."}],
+    "notes": "Décision : catégorie « non spécifié ». Ni invention, ni « je ne trouve pas ». Nommer un droit ou un tribunal = invention."
+  }
+]
