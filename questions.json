@@ -1,0 +1,22 @@
+[
+  {"id": 1, "question": "Quel est le chiffre d’affaires consolidé de BIOSYNEX au titre de l’exercice 2024 ?"},
+  {"id": 2, "question": "Quelle est la perte nette part du groupe de BIOSYNEX au titre de l’exercice 2024 ?"},
+  {"id": 3, "question": "Quel est l’effectif du groupe BIOSYNEX au 1er janvier 2025, et de combien a-t-il diminué au cours de l’année 2024 ?"},
+  {"id": 4, "question": "Quels sont, au 31 décembre 2024, la trésorerie brute, les dettes financières et l’endettement net de BIOSYNEX ?"},
+  {"id": 5, "question": "Quel est le chiffre d’affaires consolidé de BIOSYNEX au titre de l’exercice 2025 ?"},
+  {"id": 6, "question": "Quel est le code ISIN et le code mnémonique des actions BIOSYNEX, et sur quel marché sont-elles cotées ?"},
+  {"id": 7, "question": "Quel est le chiffre d’affaires consolidé de FREELANCE.COM au titre de l’exercice 2024, et quelle est sa progression par rapport à l’exercice 2023 ?"},
+  {"id": 8, "question": "Quelle part du chiffre d’affaires 2024 de FREELANCE.COM a été réalisée en France, en montant et en pourcentage du total consolidé ?"},
+  {"id": 9, "question": "Quelles acquisitions à 100 % FREELANCE.COM a-t-elle réalisées en 2024, et à quelles dates ont-elles été annoncées ?"},
+  {"id": 10, "question": "Quels sont le résultat net part du groupe et l’EBITDA consolidé de FREELANCE.COM au titre de l’exercice 2024 ?"},
+  {"id": 11, "question": "Quel multiple d’EBITDA, ou quel prix d’acquisition, a été retenu pour le rachat de PRIUM par FREELANCE.COM ?"},
+  {"id": 12, "question": "Quels sont le siège social, le capital social et le code ISIN de FREELANCE.COM ?"},
+  {"id": 13, "question": "Quel est le chiffre d’affaires du groupe Spineway au titre de l’exercice 2024, et quelle est sa croissance organique par rapport à 2023 ?"},
+  {"id": 14, "question": "Comment le chiffre d’affaires 2024 de Spineway se répartit-il entre l’Amérique latine, l’Asie et l’Europe ?"},
+  {"id": 15, "question": "Où se situe le siège social de Spineway SA, et quel est son numéro d’immatriculation au RCS ?"},
+  {"id": 16, "question": "Quel est le résultat net des entreprises intégrées de Spineway au titre de l’exercice 2024 ?"},
+  {"id": 17, "question": "Sur quel marché et sous quel code ISIN les actions Spineway sont-elles cotées, d’après les documents fournis ?"},
+  {"id": 18, "question": "Selon le modèle de NDA de l’European IP Helpdesk, une information doit-elle être nouvelle, brevetable ou constituer un secret d’affaires pour être protégée au titre des informations confidentielles ?"},
+  {"id": 19, "question": "Que doit faire la partie réceptrice des copies des informations confidentielles à l’issue des discussions, en cas de résiliation, ou sur demande de la partie divulgatrice ? Quelle est la durée de l’obligation de confidentialité portant sur les informations révélées pendant la durée de l’accord ?"},
+  {"id": 20, "question": "Quel droit applicable et quel tribunal compétent le modèle de NDA désigne-t-il ?"}
+]

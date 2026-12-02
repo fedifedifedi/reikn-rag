@@ -1,0 +1,17 @@
+# Téléchargement des PDF
+requests>=2.31
+
+# Ingestion : extraction texte page par page
+pymupdf>=1.24
+
+# Recherche : BM25 (lexical) + embeddings multilingues (sémantique)
+rank-bm25>=0.2.2
+sentence-transformers>=3.0
+numpy>=1.26
+
+# Génération : API compatible OpenAI + lecture du .env
+openai>=1.40
+python-dotenv>=1.0
+
+# Vérificateur de citations (correspondance approximative)
+rapidfuzz>=3.9

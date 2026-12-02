@@ -1,0 +1,11 @@
+# Secrets
+.env
+
+# Données téléchargées / générées (reproductibles via scripts/download_pdfs.py et src/ingest.py)
+data/pdfs/
+data/pages.jsonl
+
+# Python
+__pycache__/
+*.pyc
+.venv/
