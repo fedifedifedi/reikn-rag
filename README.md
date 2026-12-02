@@ -14,6 +14,8 @@ Si l'information est absente, l'assistant répond exactement « je ne trouve pas
 Les PDF ne sont pas versionnés : `scripts/download_pdfs.py` les télécharge depuis les liens officiels
 (listés dans le script) et vérifie leur nombre de pages.
 
+Développé avec l'aide de Claude Code ; CLAUDE.md contient les instructions données à l'agent.
+
 ## Architecture
 
 ```

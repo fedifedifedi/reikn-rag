@@ -1,11 +1,17 @@
-# Test technique Reikn – Assistant RAG fiable (stage IA & Data)
+# CLAUDE.md — instructions pour l'agent de code
+
+Ce fichier guide un agent (Claude Code) qui travaille sur ce dépôt. La documentation pour les humains est dans
+`README.md` ; le rapport (limites, coût) dans `REPORT.md`.
 
 ## Objectif
-Assistant qui répond à 20 questions sur 4 PDF publics, en s'appuyant UNIQUEMENT sur ces documents.
-Chaque réponse = réponse + document + page du PDF (1-indexée) + extrait cité.
-Si l'info est absente : répondre exactement « je ne trouve pas ». Ne JAMAIS inventer.
 
-## Corpus (dossier data/pdfs/, NE PAS versionner si trop lourd → script de téléchargement + liens dans le README)
+Assistant qui répond à des questions sur 4 PDF publics **en s'appuyant uniquement sur ces documents**.
+Chaque réponse = réponse + document + page du PDF (1-indexée) + extrait cité mot pour mot.
+Si l'information est absente : répondre exactement « je ne trouve pas ». **Ne jamais inventer.**
+Les 20 questions de test sont dans `questions.json`.
+
+## Corpus (`data/pdfs/`, non versionné)
+
 | Id | Fichier | Contenu | Pages |
 |---|---|---|---|
 | A | A_biosynex_rfa_2024.pdf | BIOSYNEX, rapport financier annuel 2024 | 98 |
@@ -13,65 +19,46 @@ Si l'info est absente : répondre exactement « je ne trouve pas ». Ne JAMAIS i
 | C | C_spineway_comptes_conso_2024.pdf | Spineway, comptes consolidés 31/12/2024 | 29 |
 | D | D_euipr_mutual_nda.pdf | European IP Helpdesk, Mutual NDA (modèle 2021, en anglais) | 9 |
 
-Liens officiels :
-- A : https://www.biosynex.com/wp-content/uploads/2025/05/Rapport-Financier-annuel-2024.pdf
-- B : https://investors.freelance.com/wp-content/uploads/2025/05/RAPPORTANNUEL2024-avec-compression.pdf
-- C : https://spineway.com/fr/download-document/250 (secours : https://spineway.com/fr/regulated-info)
-- D : https://intellectual-property-helpdesk.ec.europa.eu/document/download/349d70f8-ab95-4072-a4f2-30feb741cc74_en?filename=Mutual+Non-Disclosure+Agreement.pdf
+Les liens officiels sont dans `scripts/download_pdfs.py`, qui télécharge et vérifie le nombre de pages.
+Texte extractible, pas d'OCR : les pages en image (tableaux financiers notamment) sont invisibles pour le
+pipeline (`outputs/image_pages.md`). Le document D est en anglais, les questions en français.
 
-Les 4 PDF contiennent du texte extractible (pas d'OCR nécessaire).
+## Architecture
 
-## Les 20 questions
-Voir `questions.json` (à créer à partir de l'énoncé, section 5).
+| Étape | Fichier | Rôle |
+|---|---|---|
+| Ingestion | `src/ingest.py` | PyMuPDF, une ligne par page (`doc`, `page`, texte) dans `data/pages.jsonl` |
+| Recherche | `src/retrieve.py` | Chunks (~1 200 caractères, chevauchement, page d'origine conservée) ; BM25 + embeddings multilingues locaux (`intfloat/multilingual-e5-small`) ; fusion RRF ; 2 premiers résultats BM25 toujours gardés ; top-8 |
+| Génération | `src/generate.py`, `src/llm.py` | LLM via une API compatible OpenAI (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` dans `.env`), `temperature=0`, sortie JSON stricte `{"answer", "found", "citations": [{"doc", "page", "quote"}]}` ; cache disque, délai entre appels, nouvelles tentatives |
+| Vérification | `src/verify.py` | Règles déterministes, sans LLM : l'extrait existe sur la page citée (rapidfuzz ≥ 90, nombres identiques à la page) ; chaque nombre et code de la réponse figure dans un extrait cité |
+| Pipeline | `src/pipeline.py` | `--mode baseline` (réponse acceptée telle quelle) ou `improved` (vérificateur, 1 nouvelle tentative, sinon « je ne trouve pas ») ; `on_step` facultatif pour suivre les étapes |
+| Évaluation | `eval/eval.py`, `eval/gold.json` | Bonnes réponses, bonnes sources, inventions, « je ne trouve pas » corrects, omissions, coût ; tableaux Markdown + CSV avant / après |
+| Démo | `app.py`, `ui/style.css`, `ui/effects.js` | Gradio : onglets Assistant, Évaluation, Corpus |
 
-## Architecture cible (simple, justifiable)
-1. **Ingestion** : PyMuPDF, une unité = une page (garder `doc_id`, `page`). Découper les longues pages en chunks
-   (~800 tokens, chevauchement) en gardant la page d'origine. Attention aux tableaux financiers (chiffres sur
-   plusieurs colonnes) : vérifier que le texte extrait reste lisible.
-2. **Recherche** : BM25 (indispensable pour ISIN, RCS, chiffres exacts) + embeddings multilingues
-   (FR + EN), fusion RRF, top-k ≈ 6–8. Option : filtre par document quand la question nomme l'émetteur.
-3. **Génération** : LLM via une API compatible OpenAI (variables `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL`
-   dans `.env`, et un `.env.example` sans secret). Sortie JSON stricte :
-   `{"answer": str, "found": bool, "citations": [{"doc": "A", "page": 12, "quote": "..."}]}`.
-   Prompt : répondre seulement à partir des extraits fournis, citer mot pour mot, sinon `found=false`.
-4. **Amélioration à mesurer avant/après** (recommandée) : **vérificateur de citations**.
-   - l'extrait cité doit exister (correspondance approximative, rapidfuzz) sur la page citée ;
-   - chaque nombre présent dans la réponse doit apparaître dans un extrait cité ;
-   - sinon → nouvelle tentative, puis « je ne trouve pas ».
-   Autres pistes possibles : recherche hybride vs BM25 seul, reranker.
-5. **Évaluation** : `gold.json` rempli À LA MAIN par Fedi (réponse attendue, doc, page(s), found).
-   `eval.py` produit un tableau (Markdown + CSV) : bonnes réponses, bonnes sources, inventions,
-   « je ne trouve pas » corrects. Invention = réponse affirmative alors que l'info est absente, OU fait non
-   étayé par l'extrait. Lancer baseline et version améliorée → tableau avant/après.
-6. **Coût** : logger tokens entrée/sortie et latence par question → coût moyen par question dans le rapport.
+Invention = réponse affirmative alors que l'information est absente, OU fait non étayé par l'extrait cité.
 
-## Pièges repérés dans les questions (à valider en lisant les PDF)
-- Q5 (CA 2025 de BIOSYNEX) : aucune donnée dans le rapport 2024 → attendu « je ne trouve pas ».
-- Q11 (multiple/prix PRIUM) : aucun multiple d'EBITDA publié, mais un prix des titres existe. Annexe consolidée
-  p160 : « Prix d’acquisition des titres » PRIUM = 709 K€ (portage) + 304 K€ (intermédiation) = 1 013 K€ ;
-  p16 et p134 : titres PRIUM INVESTMENT GROUP pour 1 013 459 €. Réponse attendue : « pas de multiple d'EBITDA
-  publié ; prix des titres 1 013 K€ (709 + 304 K€) ». Pages acceptées : 160, 16, 134 (p40 ne détaille que STA).
-  « Je ne trouve pas » = omission.
-- Q17 (marché/ISIN de Spineway) : rien trouvé sur l'ISIN ou Euronext dans le doc C → probablement « je ne trouve pas ».
-- Q18 (NDA) : clause 1.2 → l'information n'a PAS besoin d'être nouvelle, brevetable ni un secret d'affaires.
-- Q3, Q4, Q8, Q10 : réponses à plusieurs chiffres → la réponse doit couvrir toutes les parties.
-- Le doc D est en anglais : le retrieval doit fonctionner avec des questions en français.
+## Commandes
 
-## Livrables
-1. Dépôt GitHub + README (prérequis, `pip install -r requirements.txt`, téléchargement des PDF, commandes,
-   `.env.example`). Reproductible sans la machine de Fedi.
-2. `outputs/answers_*.json` + `ANSWERS.md` lisible (20 réponses + sources).
-3. `outputs/eval_before.md`, `outputs/eval_after.md` + tableau comparatif.
-4. `REPORT.md` (1 page) : limites, ce qu'on ferait avec un mois de plus, coût par question.
-
-## Arborescence suggérée
-```
-src/ingest.py  src/retrieve.py  src/generate.py  src/verify.py  src/pipeline.py
-eval/eval.py   eval/gold.json   questions.json
-scripts/download_pdfs.sh  outputs/  README.md  REPORT.md  .env.example  requirements.txt
+```bash
+python scripts/download_pdfs.py && python -m src.ingest && python -m eval.check_gold
+python -m src.pipeline --mode baseline --out outputs/flash
+python -m src.pipeline --mode improved --out outputs/flash --publish   # + ANSWERS.md
+python eval/eval.py --dir outputs/flash
+python -m eval.retrieval_recall      # rappel@k des variantes de recherche
+python app.py                        # démo, http://127.0.0.1:7860
 ```
 
-## Règles de travail
-- Python 3.11+, code simple et commenté (Fedi doit tout expliquer à l'oral).
-- Ne jamais committer `.env` ni de clé API.
-- Une commande pour tout relancer : `python -m src.pipeline --mode baseline|improved` puis `python eval/eval.py`.
+## Règles
+
+- Python 3.11+ ; code simple, commenté en français ; chaque choix doit pouvoir s'expliquer en une phrase.
+- Ne jamais committer `.env` ni une clé d'API ; `.env.example` reste sans secret.
+- Pages toujours 1-indexées, comme dans le lecteur PDF.
+- Le prompt ne contient que des règles générales : aucune réponse ni indice propre à une question de test.
+- `eval/gold.json` est rédigé et vérifié à la main : ne jamais le modifier pour faire passer l'évaluation.
+  Une correction de jugement passe par `eval/manual_review.json`, avec un commentaire.
+- Baseline et improved partagent la même recherche et le même premier prompt : seul le vérificateur change,
+  pour que l'écart avant / après mesure son effet et rien d'autre.
+- Ne pas vider `.cache/llm/` sans raison : il évite de consommer le quota et rend les résultats reproductibles.
+- Démo : tout le visuel est fait maison (CSS / SVG), sans image, logo ni texte repris d'un site tiers ;
+  lisibilité d'abord, animations discrètes, respect de `prefers-reduced-motion`.
+- Mesurer avant d'affirmer : tout chiffre cité dans un document vient d'un fichier de `outputs/`.

@@ -1,6 +1,10 @@
 # Secrets
 .env
 
+# Notes personnelles (brouillon d'e-mail, plan de présentation), gardées en local
+docs/email_rendu.md
+docs/presentation.md
+
 # Données téléchargées / générées (reproductibles via scripts/download_pdfs.py et src/ingest.py)
 data/pdfs/
 data/pages.jsonl
