@@ -105,11 +105,15 @@ Trois onglets :
   question complète s'affiche au survol) ; on peut aussi taper la sienne. À droite, la démo affiche la réponse, les
   citations (document, page, extrait, lien « ouvrir le PDF à cette page »), le verdict du vérificateur
   (« Citation vérifiée » ou « Rejetée → je ne trouve pas », avec la raison), puis modèle, tokens, temps et coût
-  estimé. Les questions déjà traitées sont servies depuis le cache ; dans « Options », la case « Cache
+  estimé. Les questions déjà traitées sont servies depuis le cache ; dans « Options avancées », la case « Cache
   seulement » garantit qu'aucun appel à l'API n'est fait (utile si le quota est épuisé).
 - **Évaluation** : tableau avant / après lu depuis `outputs/groq/` (ou un autre dossier de `outputs/`), scores
   après relecture manuelle, chiffres clés en grand.
 - **Corpus** : les 4 PDF, leur nombre de pages et les pages en image (non lues, faute d'OCR).
+
+Fond animé (canvas 2D, `ui/effects.js`) : une constellation de points, les pages, qui s'anime pendant le traitement
+d'une question ; 30 images/s au plus, en pause quand l'onglet est caché, figé si le système demande de réduire
+les animations.
 
 Liens directs pour la présentation : `?q=11&run=1` (pose la question 11), `&cache=1` (sans appel à l'API),
 `&model=<modèle>`, `?tab=eval`, `?tab=corpus`. Autre port : `python app.py --port 7861`. Les 20 questions du test

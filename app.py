@@ -39,7 +39,7 @@ from scripts.download_pdfs import CORPUS
 from scripts.find_image_pages import analyse_pdf
 from src.llm import LLMClient
 from src.pipeline import answer_question
-from src.retrieve import Retriever
+from src.retrieve import TOP_K, Retriever
 from src.verify import _NUMBER, QUOTE_MIN_SCORE, canonical_number, numbers_in
 
 ROOT = Path(__file__).resolve().parent
@@ -107,11 +107,15 @@ def decimal(x: float, digits: int) -> str:
 BG, NAVY, TEXT, MUTED, BORDER, GOLD = "#0b0b0c", "#0f1f3d", "#f4f1ea", "#b3aea4", "rgba(255,255,255,.12)", "#c8a96a"
 
 
+# Échelle « text_lg » de Gradio agrandie d'environ 10 % : plus lisible en visio.
+TEXT_SIZE = gr.themes.Size(xxs="11px", xs="13px", sm="15.5px", md="17.5px", lg="22px", xl="26.5px", xxl="31px")
+
+
 def build_theme() -> gr.themes.Base:
     theme = gr.themes.Base(
         font=[gr.themes.GoogleFont("Inter"), "ui-sans-serif", "system-ui", "sans-serif"],
         font_mono=[gr.themes.GoogleFont("JetBrains Mono"), "ui-monospace", "monospace"],
-        text_size=gr.themes.sizes.text_lg,
+        text_size=TEXT_SIZE,
         radius_size=gr.themes.sizes.radius_lg,
     )
     # Mêmes couleurs en mode clair et sombre : l'apparence ne dépend pas du réglage du navigateur.
@@ -176,8 +180,8 @@ retriever.search("préchauffage", k=1)
 N_PAGES = len({(c["doc"], c["page"]) for c in retriever.chunks})
 
 # Frise : (clé d'étape envoyée par answer_question, libellé affiché)
-STEPS = [("search", f"Recherche dans {N_PAGES} pages"), ("retrieved", "Extraits retenus"),
-         ("generate", "Rédaction"), ("verify", "Vérification des citations")]
+STEPS = [("search", "Recherche"), ("retrieved", "Extraits retenus"), ("generate", "Rédaction"),
+         ("verify", "Vérification")]
 STEP_INDEX = {key: i for i, (key, _) in enumerate(STEPS)}
 MIN_STEP_S = 0.8  # durée minimale d'affichage d'une étape : lisible même quand la réponse vient du cache
 
@@ -186,16 +190,33 @@ def message_card(text: str) -> str:
     return f'<div class="rk-card rk-reveal"><p class="rk-empty">{escape(text)}</p></div>'
 
 
-def progress_html(current: int, details: dict[int, str]) -> str:
-    """Frise des 4 étapes : faites (dorées), en cours (pulsation), à venir (grises)."""
+def steps_html(current: int, details: dict[int, str]) -> str:
+    """Les 4 étapes : faites (dorées), en cours (pulsation), à venir (grises). current = -1 : toutes au repos."""
     items = []
     for i, (_, label) in enumerate(STEPS):
         state = "done" if i < current else ("active" if i == current else "todo")
         dot = ICON_DONE if state == "done" else ""
         items.append(f'<div class="rk-step {state}"><span class="dot">{dot}</span><span class="bar"></span>'
                      f'<div class="name">{escape(label)}</div><div class="detail">{escape(details.get(i, ""))}</div></div>')
+    return f'<div class="rk-steps">{"".join(items)}</div>'
+
+
+def progress_html(current: int, details: dict[int, str]) -> str:
+    """Frise pendant le traitement (le fond animé réagit à la présence d'une étape .active)."""
     return (f'<div class="rk-card active"><div class="rk-eyebrow">{ICON_SEARCH}Traitement en cours</div>'
-            f'<div class="rk-steps">{"".join(items)}</div></div>')
+            f'{steps_html(current, details)}</div>')
+
+
+# Frise au repos : ce que fait chaque étape (aucune étape .active, le fond reste calme).
+IDLE_DETAILS = {0: f"{N_PAGES} pages", 1: f"les {TOP_K} plus pertinents", 2: "réponse + citations",
+                3: "page et chiffres"}
+
+
+def idle_html(message: str = "Choisissez une question à gauche, ou tapez la vôtre.") -> str:
+    return (f'<div class="rk-card rk-idle rk-reveal"><div class="rk-eyebrow">{ICON_SEARCH}Prêt</div>'
+            f'<p class="rk-idle-msg">{escape(message)}</p>{steps_html(-1, IDLE_DETAILS)}'
+            '<p class="rk-idle-sub">Réponse tirée uniquement des quatre documents, avec page et extrait cité, '
+            'contrôlés automatiquement ; sinon « je ne trouve pas ».</p></div>')
 
 
 def highlight_numbers(quote: str, answer: str) -> str:
@@ -271,7 +292,7 @@ def ask(question: str, model: str, cache_only: bool):
     """Générateur : affiche la frise étape par étape (étapes réelles du pipeline), puis la réponse."""
     question = (question or "").strip()
     if not question:
-        yield message_card("Saisir une question, ou en choisir une dans la liste.")
+        yield idle_html("Saisissez d'abord une question, ou choisissez-en une à gauche.")
         return
     try:
         llm = (CacheOnlyLLM if cache_only else LLMClient)(model=model)
@@ -293,7 +314,7 @@ def ask(question: str, model: str, cache_only: bool):
 
     start = time.monotonic()
     threading.Thread(target=work, daemon=True).start()
-    details, shown_at, elapsed = {}, 0.0, 0.0
+    details, shown_at, elapsed = {0: f"{N_PAGES} pages"}, 0.0, 0.0
     while True:
         step, info = events.get()
         if step == "done":
@@ -315,7 +336,7 @@ def ask(question: str, model: str, cache_only: bool):
     error = outcome.get("error")
     if isinstance(error, CacheMiss):
         yield message_card("Réponse absente du cache pour ce modèle (au moins un appel serait nécessaire). "
-                           "Décocher « Cache seulement » dans les options pour interroger l'API.")
+                           "Décocher « Cache seulement » dans « Options avancées » pour interroger l'API.")
     elif isinstance(error, (openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError)):
         yield message_card(f"L'API est indisponible pour le moment ({type(error).__name__}) : réessayer plus tard.")
     elif error:
@@ -426,35 +447,71 @@ def render_eval(folder_name: str | None) -> str:
                 f'<div class="rk-card"><table class="rk-table"><tr><th>Indicateur</th><th>Avant</th><th>Après</th></tr>'
                 f'{rows}</table></div>')
 
-    # Détail par question
-    def mark(v, invert=False):
+    # Détail par question : pastille ✓ (bien) / ✗ (raté) ; colonne « sans invention » pour que ✓ soit toujours le bon cas.
+    def pill(v, what: str, invert=False):
         v = as_bool(v)
         if v is None:
-            return '<span class="na">–</span>'
+            return '<span class="rk-pill na" title="non évalué">–</span>'
         good = (not v) if invert else v
-        return f'<span class="{"yes" if good else "no"}">{"oui" if v else "non"}</span>'
+        title = f"{what} : {'oui' if v else 'non'}"
+        return (f'<span class="rk-pill {"ok" if good else "ko"}" title="{escape(title)}" '
+                f'aria-label="{escape(title)}">{"✓" if good else "✗"}</span>')
 
-    qtext = {q["id"]: q["question"] for q in QUESTIONS}
     by_q = {m: df.set_index("Q") for m, df in dfs.items() if df is not None}
     lines = []
-    for qid in sorted(qtext):
-        cells = [f'<td class="num">Q{qid}</td><td>{escape(qtext[qid][:78])}{"…" if len(qtext[qid]) > 78 else ""}</td>']
+    for qid in sorted(QUESTION_BY_ID):
+        rows = {m: (by_q[m].loc[qid] if m in by_q and qid in by_q[m].index else None) for m in ("baseline", "improved")}
+        after = rows["improved"]
+        # Bonne réponse ET invention : le sens est juste, mais un fait n'est appuyé par aucun extrait cité (ex. Q19).
+        unsupported = after is not None and as_bool(after["correct"]) is True and as_bool(after["invention"]) is True
+        tag = ('<span class="rk-tag" title="Réponse juste, mais un fait n\'est appuyé par aucun extrait cité : '
+               'compté comme invention.">juste mais non étayé</span>' if unsupported else "")
+        cells = [f'<td class="num">Q{qid}</td><td><span title="{escape(QUESTION_BY_ID[qid])}">'
+                 f'{escape(SHORT_LABELS[qid])}</span>{tag}</td>']
         for m in ("baseline", "improved"):
-            row = by_q[m].loc[qid] if m in by_q and qid in by_q[m].index else None
-            cells.append("<td>–</td><td>–</td>" if row is None else
-                         f"<td>{mark(row['correct'])}</td><td>{mark(row['invention'], invert=True)}</td>")
-        after = by_q.get("improved")
-        row = after.loc[qid] if after is not None and qid in after.index else None
-        reason = "" if row is None or pd.isna(row["raison"]) else str(row["raison"])
-        review = "" if row is None or pd.isna(row.get("revue_manuelle", "")) else str(row.get("revue_manuelle", ""))
-        if review:  # la relecture manuelle a corrigé le jugement : sa raison remplace le motif automatique
-            reason = f"Relecture manuelle : {review}"
-        cells.append(f'<td style="color:var(--muted);font-size:15px">{escape(reason)}</td>')
+            row = rows[m]
+            cells.append('<td class="c">–</td><td class="c">–</td>' if row is None else
+                         f'<td class="c">{pill(row["correct"], "bonne réponse")}</td>'
+                         f'<td class="c">{pill(row["invention"], "invention", invert=True)}</td>')
+        cells.append(f"<td>{motif_html(after)}</td>")
         lines.append(f"<tr>{''.join(cells)}</tr>")
-    html.append('<h2 class="rk-section">Par question</h2><div class="rk-card"><table class="rk-table"><tr><th>Q</th>'
-                '<th>Question</th><th>Avant : bonne</th><th>Avant : invention</th><th>Après : bonne</th>'
-                f'<th>Après : invention</th><th>Motif (après)</th></tr>{"".join(lines)}</table></div>')
+    html.append('<h2 class="rk-section">Par question</h2><div class="rk-card"><table class="rk-table rk-qtable">'
+                '<colgroup><col style="width:62px"><col style="width:27%"><col span="4" style="width:84px">'
+                '<col></colgroup>'
+                '<tr><th rowspan="2">Q</th><th rowspan="2">Question</th><th colspan="2" class="c">Avant</th>'
+                '<th colspan="2" class="c">Après</th><th rowspan="2">Motif (après) · clic pour le détail</th></tr>'
+                '<tr><th class="c">Bonne réponse</th><th class="c">Sans invention</th>'
+                '<th class="c">Bonne réponse</th><th class="c">Sans invention</th></tr>'
+                f'{"".join(lines)}</table>'
+                '<p class="rk-note"><span class="rk-pill ok">✓</span> réussi · <span class="rk-pill ko">✗</span> raté · '
+                '<span class="rk-tag">juste mais non étayé</span> le sens de la réponse est juste, mais un fait '
+                'n\'est appuyé par aucun extrait cité : compté comme invention (faits non étayés par un extrait = '
+                'invention). Survoler un libellé affiche la question complète.</p></div>')
     return "".join(html)
+
+
+# Noms des critères de eval/eval.py, en clair pour le motif de la relecture manuelle.
+CRITERIA_FR = {"correct_not_found": "« je ne trouve pas » correct", "good_source": "bonne source",
+               "correct": "bonne réponse", "invention": "invention", "omission": "omission"}
+
+
+def motif_html(row) -> str:
+    """Motif d'échec (mode après) : une ligne de résumé ; le détail complet se déplie au clic."""
+    if row is None:
+        return ""
+    reason = "" if pd.isna(row["raison"]) else str(row["raison"])
+    review = "" if pd.isna(row.get("revue_manuelle", "")) else str(row.get("revue_manuelle", ""))
+    if not review:  # motif automatique : déjà court
+        return f'<span class="rk-motif">{escape(reason)}</span>' if reason else ""
+    # « correct : oui → non ; … — commentaire » (eval.py) : changements en résumé, commentaire en détail
+    changes, _, comment = review.partition(" — ")
+    parts = [p.partition(" : ") for p in changes.split(" ; ")]
+    changes = " ; ".join(f"{CRITERIA_FR.get(key, key)} : {value}" for key, _, value in parts)
+    detail = escape(comment or review)
+    if reason:
+        detail += f'<br><span class="rk-motif-auto">Motif automatique avant relecture : {escape(reason)}</span>'
+    return (f'<details class="rk-motif-box"><summary>Relecture manuelle : {escape(changes)}</summary>'
+            f'<div>{detail}</div></details>')
 
 
 def refresh_eval():
@@ -517,6 +574,20 @@ def image_gallery(choice: str) -> list[tuple[Image.Image, str]]:
             for r in s["image_pages"]]
 
 
+def image_section(choice: str):
+    """Galerie des pages en image ; sans page en image (D), une phrase à la place d'une galerie vide."""
+    images = image_gallery(choice)
+    s = corpus_stats().get((choice or "A")[0], {})
+    if images:
+        note = ""
+    elif s.get("missing"):
+        note = '<div class="rk-card rk-reveal"><p class="rk-empty">PDF absent : python scripts/download_pdfs.py</p></div>'
+    else:
+        note = ('<div class="rk-card rk-reveal rk-allclear"><p class="rk-empty">'
+                f'{ICON_DONE}Aucune page en image : tout le texte est lisible.</p></div>')
+    return gr.Gallery(value=images, visible=bool(images)), note
+
+
 # --------------------------------------------------------------------------------------------------
 # Mise en page
 # --------------------------------------------------------------------------------------------------
@@ -554,20 +625,19 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
                 # Colonne de droite : question posée, réponse, citations.
                 with gr.Column(scale=8, min_width=480, elem_classes="rk-right"):
                     question = gr.Textbox(label="Question", lines=2, max_lines=5, elem_id="rk-question",
-                                          info="Réponse tirée uniquement des quatre documents, avec page et extrait "
-                                               "cité, contrôlés automatiquement ; sinon « je ne trouve pas ».",
                                           placeholder="Choisir une question à gauche, ou taper la sienne")
                     with gr.Row(equal_height=True):
                         submit = gr.Button("Répondre", variant="primary", size="lg", scale=0, min_width=170)
                         clear = gr.Button("Effacer", variant="secondary", size="lg", scale=0, min_width=130,
                                           elem_id="rk-clear")
-                    with gr.Accordion("Options", open=False):
+                    output = gr.HTML(idle_html())
+                    # Sous la réponse : sur un écran de 768 px de haut, la frise et la réponse restent visibles.
+                    with gr.Accordion("Options avancées", open=False):
                         with gr.Row():
                             # Le fournisseur (URL, clé) vient de .env : seuls des modèles de ce fournisseur.
                             model = gr.Dropdown(sorted({default_model, "openai/gpt-oss-120b"}),
                                                 value=default_model, label="Modèle", allow_custom_value=True)
                             cache_only = gr.Checkbox(value=False, label="Cache seulement (aucun appel à l'API)")
-                    output = gr.HTML()
 
         with gr.Tab("Évaluation", id="eval"):
             gr.HTML('<h2 class="rk-section">Avant / après le vérificateur de citations</h2>')
@@ -587,6 +657,7 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
             doc_pick = gr.Radio(DOC_CHOICES, value=DOC_CHOICES[0], label="Document")
             gallery = gr.Gallery(label="Pages en image", columns=5, height="auto", object_fit="contain",
                                  show_label=False)
+            gallery_note = gr.HTML()
 
     # Événements (show_progress="hidden" : la frise remplace l'indicateur de chargement de Gradio)
     q_doc.change(lambda name: [gr.Column(visible=name == n) for _, n, _ in QUESTION_GROUPS], q_doc, question_lists,
@@ -596,10 +667,10 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
             ask, [question, model, cache_only], output, show_progress="hidden")
     submit.click(ask, [question, model, cache_only], output, show_progress="hidden")
     question.submit(ask, [question, model, cache_only], output, show_progress="hidden")
-    clear.click(lambda: ("", ""), None, [question, output])
+    clear.click(lambda: ("", idle_html()), None, [question, output])
     eval_dir.change(render_eval, eval_dir, eval_html)
     eval_refresh.click(refresh_eval, None, [eval_dir, eval_html])
-    doc_pick.change(image_gallery, doc_pick, gallery)
+    doc_pick.change(image_section, doc_pick, [gallery, gallery_note])
 
     def on_load(request: gr.Request):
         """Liens directs pour la présentation : ?q=11&run=1&cache=1&model=..., ?tab=eval, ?tab=corpus."""
@@ -614,12 +685,14 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
     def run_if_requested(requested: bool, text: str, model_name: str, cached: bool):
         if requested:
             yield from ask(text, model_name, cached)
+        else:  # sans rien renvoyer, Gradio viderait la sortie : on y remet la frise au repos
+            yield idle_html()
 
     demo.load(on_load, None, [tabs, q_doc, question, model, cache_only, run_requested]).then(
         run_if_requested, [run_requested, question, model, cache_only], output, show_progress="hidden")
     # Chargements indépendants : l'onglet Assistant n'attend pas le rendu des autres.
     demo.load(refresh_eval, None, [eval_dir, eval_html])
-    demo.load(lambda: (render_corpus(), image_gallery(DOC_CHOICES[0])), None, [corpus_html, gallery])
+    demo.load(lambda: (render_corpus(), *image_section(DOC_CHOICES[0])), None, [corpus_html, gallery, gallery_note])
 
 corpus_stats()  # analyse des PDF une seule fois, au démarrage (quelques secondes)
 
