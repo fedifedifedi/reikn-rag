@@ -4,6 +4,10 @@ Assistant qui répond à 20 questions sur 4 PDF publics **en s'appuyant uniqueme
 Chaque réponse donne : la réponse, le document, la page du PDF (1-indexée) et un extrait cité mot pour mot.
 Si l'information est absente, l'assistant répond exactement « je ne trouve pas ».
 
+![Démo : la question 11 traitée en direct (recherche, extraits, rédaction, vérification), la réponse avec sa citation vérifiée, puis l'onglet Évaluation avant / après](assets/demo.gif)
+
+*Démo (`python app.py`) : réponse servie depuis le cache, vérifiée sur la page citée ; puis les scores avant / après le vérificateur.*
+
 | Id | Document | Pages |
 |---|---|---|
 | A | BIOSYNEX, rapport financier annuel 2024 | 98 |
@@ -153,6 +157,7 @@ src/      ingest.py  retrieve.py  textnorm.py  llm.py  generate.py  verify.py  p
 eval/     gold.json  gold_checklist.md  manual_review.json  eval.py  check_gold.py  retrieval_recall.py
 scripts/  download_pdfs.py  find_image_pages.py
 ui/       style.css  effects.js   (démo : style et animations)
+assets/   demo.gif     (capture animée de la démo, en tête de ce README)
 outputs/  réponses, évaluations
 app.py  questions.json  .env.example  requirements.txt  README.md  REPORT.md  ANSWERS.md
 ```
