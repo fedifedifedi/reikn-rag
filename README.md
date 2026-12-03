@@ -29,15 +29,15 @@ question ──► recherche hybride ──► 8 extraits ──► LLM (JSON st
 |---|---|---|
 | Ingestion | `src/ingest.py` | PyMuPDF, une ligne par page (`doc`, `page` 1-indexée, texte brut) dans `data/pages.jsonl` |
 | Découpage + recherche | `src/retrieve.py` | Chunks d'environ 1 200 caractères avec chevauchement, page d'origine conservée. BM25 (codes ISIN, RCS, montants exacts) + embeddings multilingues locaux `intfloat/multilingual-e5-small` (question FR → NDA en anglais), fusion RRF, les 2 premiers BM25 toujours gardés, top-8 |
-| Génération | `src/generate.py`, `src/llm.py` | Gemini 3.8 Flash via l'endpoint compatible OpenAI, `temperature=0`, sortie JSON. Cache disque, délai entre appels et nouvelles tentatives pour l'offre gratuite |
+| Génération | `src/generate.py`, `src/llm.py` | `openai/gpt-oss-120b` via Groq (endpoint compatible OpenAI ; Gemini en alternative), `temperature=0`, sortie JSON. Cache disque, délai entre appels et nouvelles tentatives pour l'offre gratuite |
 | Vérification | `src/verify.py` | Règles déterministes, sans LLM : l'extrait cité existe sur la page citée (rapidfuzz ≥ 90, nombres de l'extrait identiques à la page) ; chaque nombre et chaque code de la réponse figure dans un extrait cité |
-| Évaluation | `eval/eval.py`, `eval/gold.json` | Gold rempli à la main : bonnes réponses, bonnes sources, inventions, « je ne trouve pas » corrects, coût |
+| Évaluation | `eval/eval.py`, `eval/gold.json`, `eval/manual_review.json` | Gold rempli à la main : bonnes réponses, bonnes sources, inventions, « je ne trouve pas » corrects, coût. Scores automatiques et scores après relecture manuelle (chaque correction avec sa raison) affichés séparément |
 
 Les mesures qui justifient les choix de recherche sont dans `outputs/retrieval_recall.md` (`python -m eval.retrieval_recall`).
 
 ## Installation
 
-Prérequis : Python 3.11 ou plus récent, environ 500 Mo d'espace disque (modèle d'embeddings), une clé API Gemini gratuite.
+Prérequis : Python 3.11 ou plus récent, environ 500 Mo d'espace disque (modèle d'embeddings), une clé API Groq gratuite.
 
 ```bash
 python -m venv .venv
@@ -45,8 +45,22 @@ python -m venv .venv
 pip install -r requirements.txt
 
 cp .env.example .env        # Windows : copy .env.example .env
-                            # puis renseigner LLM_API_KEY (https://aistudio.google.com/apikey)
+                            # puis renseigner LLM_API_KEY avec la clé Groq
 ```
+
+**Clé Groq gratuite :**
+1. Créer un compte sur https://console.groq.com.
+2. Ouvrir « API Keys » (https://console.groq.com/keys), puis « Create API Key ».
+3. Copier la clé dans `.env` : `LLM_API_KEY=gsk_...`.
+
+`.env.example` est déjà réglé pour Groq (`LLM_BASE_URL=https://api.groq.com/openai/v1`,
+`LLM_MODEL=openai/gpt-oss-120b`). L'offre gratuite limite gpt-oss-120b à 8 000 tokens par minute, d'où
+`LLM_MIN_INTERVAL_SECONDS=40`. Une série complète (baseline + improved) consomme environ 70 000 tokens ; le quota
+journalier se consulte sur https://console.groq.com/settings/limits.
+
+**Alternative Gemini :** clé gratuite sur https://aistudio.google.com/apikey, puis dans `.env` :
+`LLM_BASE_URL=https://generativelanguage.googleapis.com/v1beta/openai/`, `LLM_MODEL=gemini-3.8-flash`,
+`LLM_MIN_INTERVAL_SECONDS=6`. Les résultats livrés sont ceux de Groq.
 
 **Windows :** cloner le dépôt dans un chemin court (ex. `C:\dev\reikn-rag`), ou activer la prise en charge
 des chemins longs. Sinon `pip install` échoue sur un fichier de `torch` (dépendance de sentence-transformers)
@@ -61,22 +75,24 @@ Tout autre fournisseur compatible OpenAI fonctionne en changeant `LLM_BASE_URL`,
 ```bash
 python scripts/download_pdfs.py               # 1. corpus -> data/pdfs/
 python -m src.ingest                          # 2. texte page par page -> data/pages.jsonl
-python -m eval.check_gold                     #    (contrôle : chaque preuve du gold existe sur sa page)
+python -m eval.check_gold                     #    (contrôle : chaque preuve du gold existe sur sa page,
+                                              #     chaque chiffre attendu figure dans une preuve)
 
-python -m src.pipeline --mode baseline --out outputs/flash              # 3. sans vérificateur
-python -m src.pipeline --mode improved --out outputs/flash --publish    # 4. avec vérificateur (+ ANSWERS.md)
-python eval/eval.py --dir outputs/flash                                 # 5. évaluation avant / après
+python -m src.pipeline --mode baseline --out outputs/groq              # 3. sans vérificateur
+python -m src.pipeline --mode improved --out outputs/groq --publish    # 4. avec vérificateur (+ ANSWERS.md)
+python eval/eval.py --dir outputs/groq                                 # 5. évaluation avant / après
 ```
 
-Le modèle est celui de `LLM_MODEL` (`.env`) ; `--model` le remplace pour une série, par exemple
-`--model gemini-3.1-flash-lite --out outputs/lite` (série de contrôle avec un modèle plus petit). Le nom du
-modèle fait partie de la clé du cache : les réponses de deux modèles ne sont jamais mélangées.
+Le modèle est celui de `LLM_MODEL` (`.env`) ; `--model` le remplace pour une série (même fournisseur). Le nom du
+modèle fait partie de la clé du cache : les réponses de deux modèles ne sont jamais mélangées. `--top-k` règle le
+nombre d'extraits envoyés au LLM (8 par défaut, la valeur des résultats livrés) ; pour un quota serré, le réduire
+dans les deux modes, sinon la comparaison avant / après ne mesure plus le seul vérificateur.
 
 Au premier lancement, le modèle d'embeddings est téléchargé depuis Hugging Face et l'index est calculé
 (environ 1 min sur CPU), puis mis en cache dans `data/index/`. Les réponses du LLM sont mises en cache dans
 `.cache/llm/` : relancer une commande ne consomme pas de quota et redonne les mêmes résultats. Supprimer ce
-dossier force de nouveaux appels. Si l'API est saturée (erreur 503 « high demand ») et qu'une série
-s'interrompt, il suffit de la relancer : les questions déjà traitées sont relues depuis le cache.
+dossier force de nouveaux appels. Si l'API est saturée (erreurs 429 ou 503) et qu'une série s'interrompt, il
+suffit de la relancer : les questions déjà traitées sont relues depuis le cache.
 
 ### Démo
 
@@ -90,11 +106,13 @@ Trois onglets :
   (« Citation vérifiée » ou « Rejetée → je ne trouve pas », avec la raison), puis modèle, tokens, temps et coût
   estimé. Les questions déjà traitées sont servies depuis le cache ; dans « Options », la case « Cache
   seulement » garantit qu'aucun appel à l'API n'est fait (utile si le quota est épuisé).
-- **Évaluation** : tableau avant / après lu depuis `outputs/` (ou `outputs/<dossier>/`), chiffres clés en grand.
+- **Évaluation** : tableau avant / après lu depuis `outputs/groq/` (ou un autre dossier de `outputs/`), scores
+  après relecture manuelle, chiffres clés en grand.
 - **Corpus** : les 4 PDF, leur nombre de pages et les pages en image (non lues, faute d'OCR).
 
 Liens directs pour la présentation : `?q=11&run=1` (pose la question 11), `&cache=1` (sans appel à l'API),
-`&model=gemini-3.1-flash-lite`, `?tab=eval`, `?tab=corpus`. Autre port : `python app.py --port 7861`.
+`&model=<modèle>`, `?tab=eval`, `?tab=corpus`. Autre port : `python app.py --port 7861`. Les 20 questions du test
+sont en cache : la démo les sert sans appel réseau, même sans quota.
 
 ### Autres outils
 
@@ -113,10 +131,10 @@ Test rapide d'une question : `python -m src.retrieve "Quel est le code ISIN de B
 
 | Fichier | Contenu |
 |---|---|
-| `ANSWERS.md` | Les 20 réponses finales (Gemini 3.8 Flash, mode improved) avec leurs sources |
-| `outputs/flash/answers_baseline.json`, `outputs/flash/answers_improved.json` | Réponses brutes, extraits retrouvés, tentatives rejetées, tokens, latence |
-| `outputs/flash/eval_before.md`, `eval_after.md`, `eval_comparison.md` | Évaluation avant / après vérificateur (+ CSV), questions ratées et motif |
-| `outputs/lite/` | Même chose avec Gemini 3.1 Flash-Lite (série de contrôle) |
+| `ANSWERS.md` | Les 20 réponses finales (`openai/gpt-oss-120b` via Groq, mode improved) avec leurs sources |
+| `outputs/groq/answers_baseline.json`, `outputs/groq/answers_improved.json` | Réponses brutes, extraits retrouvés, tentatives rejetées, tokens, latence |
+| `outputs/groq/eval_before.md`, `eval_after.md`, `eval_comparison.md` | Évaluation avant / après vérificateur (+ CSV), scores automatiques et après relecture, questions ratées et motif |
+| `eval/manual_review.json` | Corrections de la relecture manuelle, chacune avec sa raison (le gold ne change pas) |
 | `outputs/retrieval_recall.md` | Rappel@k des variantes de recherche (BM25, embeddings, hybride…) |
 | `outputs/image_pages.md` | Pages dont une partie du contenu est une image, invisible sans OCR |
 | `eval/gold_checklist.md` | Checklist de vérification manuelle du gold |
@@ -127,7 +145,7 @@ Test rapide d'une question : `python -m src.retrieve "Quel est le code ISIN de B
 
 ```
 src/      ingest.py  retrieve.py  textnorm.py  llm.py  generate.py  verify.py  pipeline.py
-eval/     gold.json  gold_checklist.md  eval.py  check_gold.py  retrieval_recall.py
+eval/     gold.json  gold_checklist.md  manual_review.json  eval.py  check_gold.py  retrieval_recall.py
 scripts/  download_pdfs.py  find_image_pages.py
 ui/       style.css  effects.js   (démo : style et animations)
 outputs/  réponses, évaluations

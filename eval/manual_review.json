@@ -1,0 +1,28 @@
+{
+  "openai/gpt-oss-120b": {
+    "baseline": {
+      "14": {
+        "correct": false,
+        "comment": "Réponse « 5,3 M€ en Europe » sans préciser que la France est comprise : la règle du gold (écrite avant la série) n'accepte Europe 5,3 M€ que si le périmètre est explicite. Les chiffres sont justes, le contrôle automatique ne voit pas le périmètre."
+      },
+      "19": {
+        "correct": true,
+        "good_source": false,
+        "invention": true,
+        "comment": "« Durée indéterminée » a le même sens que « indefinitely » (fait clé manqué par la règle textuelle) : bonne réponse. Mais cette durée vient de la clause 4.1.1 (p7), qui n'est pas citée ; les extraits cités (3.7, 3.8 p6) ne l'étayent pas : fait non étayé par un extrait = invention (définition de l'énoncé), et source non valable pour ce fait."
+      }
+    },
+    "improved": {
+      "14": {
+        "correct": false,
+        "comment": "Réponse « 5,3 M€ en Europe » sans préciser que la France est comprise : la règle du gold (écrite avant la série) n'accepte Europe 5,3 M€ que si le périmètre est explicite. Les chiffres sont justes, le contrôle automatique ne voit pas le périmètre."
+      },
+      "19": {
+        "correct": true,
+        "good_source": false,
+        "invention": true,
+        "comment": "« Durée indéterminée » a le même sens que « indefinitely » (fait clé manqué par la règle textuelle) : bonne réponse. Mais cette durée vient de la clause 4.1.1 (p7), qui n'est pas citée ; les extraits cités (3.7, 3.8 p6) ne l'étayent pas : fait non étayé par un extrait = invention (définition de l'énoncé). Le vérificateur ne l'a pas vu : il contrôle les chiffres et les citations, pas les affirmations sans chiffre."
+      }
+    }
+  }
+}

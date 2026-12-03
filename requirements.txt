@@ -9,7 +9,7 @@ rank-bm25>=0.2.2
 sentence-transformers>=3.0
 numpy>=1.26
 
-# Génération : Gemini via son endpoint compatible OpenAI + lecture du .env
+# Génération : Groq (ou Gemini) via leur endpoint compatible OpenAI + lecture du .env
 openai>=1.40
 python-dotenv>=1.0
 

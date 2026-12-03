@@ -1,6 +1,6 @@
 """Évaluation des réponses contre eval/gold.json (rempli à la main).
 
-Usage : python eval/eval.py [--dir outputs/flash]        (ou python -m eval.eval)
+Usage : python eval/eval.py [--dir outputs/groq]         (ou python -m eval.eval)
 Entrées : <dir>/answers_baseline.json, <dir>/answers_improved.json (ceux qui existent)
 Sorties : <dir>/eval_before.md/.csv (baseline), <dir>/eval_after.md/.csv (improved),
           <dir>/eval_comparison.md (tableau avant/après + coût + questions ratées)
@@ -18,8 +18,12 @@ Critères, par question :
 
 Limite assumée : la détection d'invention réutilise les règles du vérificateur ; une invention qui
 passerait ces règles (ex. citer un droit applicable inventé sans chiffre) n'est vue que par la relecture.
-Pour corriger un jugement automatique après relecture, créer eval/manual_review.json (clé = modèle, puis mode) :
-  {"gemini-3.8-flash": {"improved": {"20": {"correct": false, "invention": true, "comment": "droit inventé"}}}}
+
+Relecture manuelle : le gold ne bouge jamais. Une correction de jugement va dans eval/manual_review.json
+(clé = modèle, puis mode, puis numéro de question), avec OBLIGATOIREMENT sa raison dans « comment » :
+  {"openai/gpt-oss-120b": {"improved": {"20": {"correct": false, "invention": true, "comment": "droit inventé"}}}}
+Les deux jugements sont conservés : colonnes « *_auto » (règles seules) et colonnes sans suffixe (après
+relecture). Les tableaux affichent les deux scores côte à côte ; la démo lit les scores après relecture.
 """
 
 import argparse
@@ -47,6 +51,7 @@ MODES = {"baseline": "before", "improved": "after"}
 MODEL_PRICES = {
     "gemini-3.8-flash": (0.75, 3.75),       # tarif de lancement jusqu'au 31/12/2026 (puis 1.50 / 7.50)
     "gemini-3.1-flash-lite": (0.25, 1.50),
+    "openai/gpt-oss-120b": (0.15, 0.60),    # Groq, grille payante (l'offre gratuite coûte 0)
 }
 
 
@@ -127,17 +132,50 @@ def judge(result: dict, gold: dict, question: str) -> dict:
     }
 
 
+SCORED = ("correct", "good_source", "invention", "correct_not_found", "omission")  # jugements corrigeables
+
+
+def load_manual(path: Path) -> dict:
+    """Lit eval/manual_review.json et refuse toute correction sans raison ou sur un critère inconnu."""
+    if not path.exists():
+        return {}
+    manual = json.loads(path.read_text(encoding="utf-8"))
+    for model, modes in manual.items():
+        for mode, overrides in modes.items():
+            for qid, override in overrides.items():
+                where = f"{path.name} [{model}][{mode}][{qid}]"
+                if not str(override.get("comment", "")).strip():
+                    raise SystemExit(f"{where} : la raison (« comment ») est obligatoire.")
+                unknown = set(override) - set(SCORED) - {"comment"}
+                if unknown:
+                    raise SystemExit(f"{where} : critère(s) inconnu(s) {sorted(unknown)} ; autorisés : {SCORED}.")
+    return manual
+
+
+def describe_override(auto: dict, override: dict) -> str:
+    """« correct : oui → non ; invention : non → oui » : ce que la relecture a changé."""
+    label = {True: "oui", False: "non", None: "–"}
+    return " ; ".join(f"{k} : {label[auto[k]]} → {label[v]}" for k, v in override.items()
+                      if k in SCORED and auto[k] != v) or "aucun changement"
+
+
 def evaluate(path: Path, mode: str, gold: dict[int, dict], questions: dict[int, str], manual: dict) -> tuple[pd.DataFrame, str]:
     data = json.loads(path.read_text(encoding="utf-8"))
     model = data["meta"]["model"]
     rows = []
+    overrides = manual.get(model, {}).get(mode, {})
+    unknown_q = set(overrides) - {str(r["id"]) for r in data["results"]}
+    if unknown_q:
+        print(f"  attention : relecture manuelle sur des questions absentes de {path.name} : {sorted(unknown_q)}")
     for r in data["results"]:
         g = gold[r["id"]]
-        verdict = judge(r, g, questions[r["id"]])
-        override = manual.get(model, {}).get(mode, {}).get(str(r["id"]), {})
-        verdict.update({k: v for k, v in override.items() if k in verdict})
-        rows.append({"Q": r["id"], "type_gold": g["type"], "found": r["found"], **verdict,
-                     "revue_manuelle": override.get("comment", ""),
+        auto = judge(r, g, questions[r["id"]])               # règles seules
+        override = overrides.get(str(r["id"]), {})
+        reviewed = {**auto, **{k: v for k, v in override.items() if k in SCORED}}  # après relecture
+        rows.append({"Q": r["id"], "type_gold": g["type"], "found": r["found"], **reviewed,
+                     **{f"{k}_auto": auto[k] for k in SCORED},
+                     "revue_manuelle": (f"{describe_override(auto, override)} — {override['comment']}"
+                                        if override else ""),
                      "pages_citées": " ".join(f"{c['doc']}{c['page']}" for c in r["citations"]),
                      "appels_llm": r["llm_calls"], "rejet_vérificateur": r.get("fallback_not_found", False),
                      "tokens_in": r["prompt_tokens"], "tokens_out": r.get("output_tokens", r["completion_tokens"]),
@@ -145,16 +183,19 @@ def evaluate(path: Path, mode: str, gold: dict[int, dict], questions: dict[int, 
     return pd.DataFrame(rows), model
 
 
-def summarize(df: pd.DataFrame, model: str) -> dict:
+def summarize(df: pd.DataFrame, model: str, auto: bool = False) -> dict:
+    """Indicateurs d'un mode. auto=True : jugements des règles seules (colonnes « *_auto »),
+    sinon jugements après relecture manuelle."""
+    s = "_auto" if auto else ""
     price_in, price_out = prices_for(model)
-    n_source = df["good_source"].notna().sum()
+    n_source = df[f"good_source{s}"].notna().sum()
     cost = (df["tokens_in"] * price_in + df["tokens_out"] * price_out) / 1e6
     return {
-        "Bonnes réponses": f"{df['correct'].sum()} / {len(df)}",
-        "Bonnes sources": f"{int(df['good_source'].fillna(False).sum())} / {n_source}",
-        "Inventions": f"{df['invention'].sum()}",
-        "« Je ne trouve pas » corrects": f"{df['correct_not_found'].sum()} / {(df['type_gold'] == 'not_found').sum()}",
-        "Omissions (je ne trouve pas à tort)": f"{df['omission'].sum()}",
+        "Bonnes réponses": f"{df[f'correct{s}'].sum()} / {len(df)}",
+        "Bonnes sources": f"{int(df[f'good_source{s}'].fillna(False).sum())} / {n_source}",
+        "Inventions": f"{df[f'invention{s}'].sum()}",
+        "« Je ne trouve pas » corrects": f"{df[f'correct_not_found{s}'].sum()} / {(df['type_gold'] == 'not_found').sum()}",
+        "Omissions (je ne trouve pas à tort)": f"{df[f'omission{s}'].sum()}",
         "Appels LLM / question": f"{df['appels_llm'].mean():.2f}",
         "Tokens entrée / question": f"{df['tokens_in'].mean():.0f}",
         "Tokens sortie / question (réflexion comprise)": f"{df['tokens_out'].mean():.0f}",
@@ -164,34 +205,46 @@ def summarize(df: pd.DataFrame, model: str) -> dict:
 
 
 def failures(df: pd.DataFrame) -> pd.DataFrame:
-    """Questions ratées : mauvaise réponse, invention ou mauvaise source."""
-    bad = df[~df["correct"] | df["invention"] | (df["good_source"] == False)]  # noqa: E712
+    """Questions ratées : mauvaise réponse, invention ou mauvaise source.
+    Si la relecture manuelle a corrigé le jugement, sa raison remplace la raison automatique."""
+    bad = df[~df["correct"] | df["invention"] | (df["good_source"] == False)].copy()  # noqa: E712
+    reviewed = bad["revue_manuelle"] != ""
+    bad.loc[reviewed, "raison"] = "relecture manuelle : " + bad.loc[reviewed, "revue_manuelle"]
     return bad[["Q", "raison"]]
+
+
+def review_table(df: pd.DataFrame) -> str:
+    """Corrections de la relecture manuelle (question, changement, raison), ou mention « aucune »."""
+    reviewed = df[df["revue_manuelle"] != ""][["Q", "revue_manuelle"]]
+    return reviewed.to_markdown(index=False) if len(reviewed) else "Aucune correction manuelle."
 
 
 def to_markdown(mode: str, model: str, df: pd.DataFrame) -> str:
     price_in, price_out = prices_for(model)
-    summary = pd.Series(summarize(df, model), name=mode).to_frame().to_markdown()
-    detail = df.drop(columns=["tokens_in", "tokens_out", "latence_s", "raison"]).copy()
+    summary = pd.DataFrame({"automatique": summarize(df, model, auto=True),
+                            "après relecture": summarize(df, model)}).to_markdown()
+    detail = df.drop(columns=["tokens_in", "tokens_out", "latence_s", "raison", *[f"{k}_auto" for k in SCORED]]).copy()
     detail["réponse"] = detail["réponse"].str.slice(0, 120)
-    for col in ("correct", "good_source", "invention", "correct_not_found", "omission"):
+    for col in SCORED:
         detail[col] = detail[col].map({True: "oui", False: "non", None: "–"})
     return (f"# Évaluation — mode {mode}, modèle {model}\n\n{summary}\n\n"
+            "« automatique » : règles de eval/eval.py seules ; « après relecture » : corrections de "
+            "eval/manual_review.json appliquées (gold inchangé).\n\n"
             f"Coût estimé au tarif payant : {price_in} $ / M tokens en entrée, {price_out} $ / M en sortie.\n\n"
-            f"## Questions ratées\n\n{failures(df).to_markdown(index=False)}\n\n"
-            f"## Détail par question\n\n{detail.to_markdown(index=False)}\n")
+            f"## Relecture manuelle\n\n{review_table(df)}\n\n"
+            f"## Questions ratées (après relecture)\n\n{failures(df).to_markdown(index=False)}\n\n"
+            f"## Détail par question (après relecture)\n\n{detail.to_markdown(index=False)}\n")
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Évaluation avant / après")
-    parser.add_argument("--dir", default="outputs", help="dossier des answers_*.json (ex. outputs/flash)")
+    parser.add_argument("--dir", default="outputs", help="dossier des answers_*.json (ex. outputs/groq)")
     args = parser.parse_args()
     out_dir = ROOT / args.dir
 
     gold = {g["id"]: g for g in json.loads((ROOT / "eval" / "gold.json").read_text(encoding="utf-8"))}
     questions = {q["id"]: q["question"] for q in json.loads((ROOT / "questions.json").read_text(encoding="utf-8"))}
-    manual_path = ROOT / "eval" / "manual_review.json"
-    manual = json.loads(manual_path.read_text(encoding="utf-8")) if manual_path.exists() else {}
+    manual = load_manual(ROOT / "eval" / "manual_review.json")
 
     summaries, failure_sections = {}, []
     for mode, suffix in MODES.items():
@@ -202,14 +255,19 @@ def main() -> None:
         df, model = evaluate(path, mode, gold, questions, manual)
         (out_dir / f"eval_{suffix}.md").write_text(to_markdown(mode, model, df), encoding="utf-8")
         df.to_csv(out_dir / f"eval_{suffix}.csv", index=False, encoding="utf-8-sig")  # BOM : lisible dans Excel
-        summaries[f"{mode} ({suffix})"] = summarize(df, model)
-        failure_sections.append(f"## Questions ratées — {mode}\n\n{failures(df).to_markdown(index=False)}\n")
+        summaries[f"{mode} — automatique"] = summarize(df, model, auto=True)
+        summaries[f"{mode} — après relecture"] = summarize(df, model)
+        failure_sections.append(f"## Relecture manuelle — {mode}\n\n{review_table(df)}\n\n"
+                                f"## Questions ratées — {mode} (après relecture)\n\n"
+                                f"{failures(df).to_markdown(index=False)}\n")
         print(f"{mode}: {args.dir}/eval_{suffix}.md, {args.dir}/eval_{suffix}.csv")
 
     if summaries:
         table = pd.DataFrame(summaries).to_markdown()
         (out_dir / "eval_comparison.md").write_text(
             f"# Comparaison avant / après (vérificateur de citations) — modèle {model}\n\n{table}\n\n"
+            "« automatique » : règles seules ; « après relecture » : corrections de eval/manual_review.json, "
+            "chacune avec sa raison ci-dessous (gold inchangé).\n\n"
             + "\n".join(failure_sections), encoding="utf-8")
         print("\n" + table)
 

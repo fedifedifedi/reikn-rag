@@ -1,4 +1,5 @@
-"""Client LLM minimal : Gemini via son endpoint compatible OpenAI.
+"""Client LLM minimal, pour toute API compatible OpenAI : Groq (openai/gpt-oss-120b) par défaut,
+Gemini en alternative (LLM_BASE_URL, LLM_API_KEY, LLM_MODEL dans .env).
 
 Trois protections pour l'offre gratuite :
   1. cache disque : une requête identique (modèle + messages + paramètres) n'est envoyée qu'une fois ;
@@ -30,7 +31,7 @@ class LLMClient:
             raise SystemExit("LLM_API_KEY manquant : copier .env.example en .env et renseigner la clé.")
         # Le nom du modèle fait partie de la clé du cache (voir complete) : les réponses de deux modèles
         # différents ne sont jamais mélangées.
-        self.model = model or os.getenv("LLM_MODEL", "gemini-3.8-flash")
+        self.model = model or os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
         self.min_interval = float(os.getenv("LLM_MIN_INTERVAL_SECONDS", "6"))
         self.max_retries = int(os.getenv("LLM_MAX_RETRIES", "5"))
         # max_retries=0 : on gère nous-mêmes les nouvelles tentatives (comportement explicite et loggé).
@@ -65,8 +66,8 @@ class LLMClient:
             except (openai.RateLimitError, openai.InternalServerError, openai.APIConnectionError) as exc:
                 if attempt == self.max_retries:
                     raise
-                # Retry-After si le serveur l'indique, sinon 5, 10, 20, 40, 60, 60... secondes :
-                # les pics de charge de Gemini (503 « high demand ») durent souvent plus d'une minute.
+                # Retry-After si le serveur l'indique (Groq le donne sur 429), sinon 5, 10, 20, 40, 60, 60...
+                # secondes : les pics de charge (503 « high demand » chez Gemini) durent souvent plus d'une minute.
                 retry_after = getattr(getattr(exc, "response", None), "headers", {}).get("retry-after")
                 wait = float(retry_after) if retry_after else min(60, 5 * 2 ** attempt)
                 print(f"    [LLM] {type(exc).__name__}, nouvelle tentative dans {wait:.0f} s "
@@ -78,7 +79,7 @@ class LLMClient:
             "content": resp.choices[0].message.content,
             "prompt_tokens": usage.prompt_tokens if usage else None,
             "completion_tokens": usage.completion_tokens if usage else None,
-            # total - entrée = sortie facturée, tokens de « réflexion » de Gemini compris
+            # total - entrée = sortie facturée, tokens de « réflexion » compris (gpt-oss, Gemini)
             # (ils ne sont pas toujours inclus dans completion_tokens via l'endpoint compatible OpenAI).
             "total_tokens": usage.total_tokens if usage else None,
             "latency_s": round(time.monotonic() - start, 2),

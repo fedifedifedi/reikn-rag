@@ -1,0 +1,1813 @@
+{
+  "meta": {
+    "mode": "improved",
+    "model": "openai/gpt-oss-120b",
+    "top_k": 8,
+    "n_chunks": 767
+  },
+  "results": [
+    {
+      "id": 1,
+      "question": "Quel est le chiffre d’affaires consolidé de BIOSYNEX au titre de l’exercice 2024 ?",
+      "answer": "je ne trouve pas",
+      "found": false,
+      "citations": [],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "je ne trouve pas",
+            "found": false,
+            "citations": []
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "B-p33-c0",
+          "doc": "B",
+          "page": 33
+        },
+        {
+          "id": "B-p153-c0",
+          "doc": "B",
+          "page": 153
+        },
+        {
+          "id": "A-p22-c3",
+          "doc": "A",
+          "page": 22
+        },
+        {
+          "id": "A-p7-c0",
+          "doc": "A",
+          "page": 7
+        },
+        {
+          "id": "A-p65-c0",
+          "doc": "A",
+          "page": 65
+        },
+        {
+          "id": "A-p38-c2",
+          "doc": "A",
+          "page": 38
+        },
+        {
+          "id": "A-p2-c0",
+          "doc": "A",
+          "page": 2
+        },
+        {
+          "id": "A-p35-c0",
+          "doc": "A",
+          "page": 35
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2902,
+      "completion_tokens": 635,
+      "output_tokens": 635,
+      "cached_calls": 1,
+      "latency_s": 2.08
+    },
+    {
+      "id": 2,
+      "question": "Quelle est la perte nette part du groupe de BIOSYNEX au titre de l’exercice 2024 ?",
+      "answer": "La perte nette part du groupe pour l'exercice 2024 est de 43,3 M€.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "A",
+          "page": 8,
+          "quote": "la perte nette part du groupe de l’exercice ressort à 43,3 M€."
+        },
+        {
+          "doc": "A",
+          "page": 15,
+          "quote": "le résultat net 2024 ressort à – 43,3 M€"
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "La perte nette part du groupe pour l'exercice 2024 est de 43,3 M€.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "A",
+                "page": 8,
+                "quote": "la perte nette part du groupe de l’exercice ressort à 43,3 M€."
+              },
+              {
+                "doc": "A",
+                "page": 15,
+                "quote": "le résultat net 2024 ressort à – 43,3 M€"
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0,
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "A-p8-c0",
+          "doc": "A",
+          "page": 8
+        },
+        {
+          "id": "A-p15-c0",
+          "doc": "A",
+          "page": 15
+        },
+        {
+          "id": "A-p7-c2",
+          "doc": "A",
+          "page": 7
+        },
+        {
+          "id": "A-p65-c0",
+          "doc": "A",
+          "page": 65
+        },
+        {
+          "id": "A-p68-c1",
+          "doc": "A",
+          "page": 68
+        },
+        {
+          "id": "A-p68-c2",
+          "doc": "A",
+          "page": 68
+        },
+        {
+          "id": "A-p93-c1",
+          "doc": "A",
+          "page": 93
+        },
+        {
+          "id": "A-p22-c3",
+          "doc": "A",
+          "page": 22
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2837,
+      "completion_tokens": 327,
+      "output_tokens": 327,
+      "cached_calls": 1,
+      "latency_s": 1.13
+    },
+    {
+      "id": 3,
+      "question": "Quel est l’effectif du groupe BIOSYNEX au 1er janvier 2025, et de combien a-t-il diminué au cours de l’année 2024 ?",
+      "answer": "L’effectif du groupe BIOSYNEX était de 484 personnes au 1er janvier 2025, soit une diminution de 76 personnes au cours de l’année 2024.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "A",
+          "page": 11,
+          "quote": "Au niveau du Groupe, l’effectif a ainsi baissé en 2024 de 76 personnes (-14%) pour atteindre 484 au 1er janvier 2025."
+        },
+        {
+          "doc": "A",
+          "page": 40,
+          "quote": "Au niveau du Groupe, l’effectif a ainsi baissé en 2024 de 76 personnes (-14%) pour atteindre 484 au 1er janvier 2025."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "L’effectif du groupe BIOSYNEX était de 484 personnes au 1er janvier 2025, soit une diminution de 76 personnes au cours de l’année 2024.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "A",
+                "page": 11,
+                "quote": "Au niveau du Groupe, l’effectif a ainsi baissé en 2024 de 76 personnes (-14%) pour atteindre 484 au 1er janvier 2025."
+              },
+              {
+                "doc": "A",
+                "page": 40,
+                "quote": "Au niveau du Groupe, l’effectif a ainsi baissé en 2024 de 76 personnes (-14%) pour atteindre 484 au 1er janvier 2025."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0,
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "A-p11-c1",
+          "doc": "A",
+          "page": 11
+        },
+        {
+          "id": "A-p40-c2",
+          "doc": "A",
+          "page": 40
+        },
+        {
+          "id": "A-p13-c0",
+          "doc": "A",
+          "page": 13
+        },
+        {
+          "id": "A-p68-c1",
+          "doc": "A",
+          "page": 68
+        },
+        {
+          "id": "A-p11-c2",
+          "doc": "A",
+          "page": 11
+        },
+        {
+          "id": "A-p40-c3",
+          "doc": "A",
+          "page": 40
+        },
+        {
+          "id": "A-p13-c1",
+          "doc": "A",
+          "page": 13
+        },
+        {
+          "id": "A-p38-c2",
+          "doc": "A",
+          "page": 38
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2963,
+      "completion_tokens": 410,
+      "output_tokens": 410,
+      "cached_calls": 1,
+      "latency_s": 1.64
+    },
+    {
+      "id": 4,
+      "question": "Quels sont, au 31 décembre 2024, la trésorerie brute, les dettes financières et l’endettement net de BIOSYNEX ?",
+      "answer": "La trésorerie brute est de 9,7 M€, les dettes financières de 62,6 M€ et l’endettement net de 52,9 M€ au 31 décembre 2024.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "A",
+          "page": 16,
+          "quote": "La trésorerie brute (incluant les valeurs mobilières de placement) atteint 9,7 M€ et les dettes financières 62,6 M€, faisant ressortir un niveau d’endettement net à 52,9 M€, représentant un gearing d’environ 63%."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "La trésorerie brute est de 9,7 M€, les dettes financières de 62,6 M€ et l’endettement net de 52,9 M€ au 31 décembre 2024.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "A",
+                "page": 16,
+                "quote": "La trésorerie brute (incluant les valeurs mobilières de placement) atteint 9,7 M€ et les dettes financières 62,6 M€, faisant ressortir un niveau d’endettement net à 52,9 M€, représentant un gearing d’environ 63%."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "A-p16-c0",
+          "doc": "A",
+          "page": 16
+        },
+        {
+          "id": "B-p177-c0",
+          "doc": "B",
+          "page": 177
+        },
+        {
+          "id": "A-p70-c3",
+          "doc": "A",
+          "page": 70
+        },
+        {
+          "id": "A-p21-c1",
+          "doc": "A",
+          "page": 21
+        },
+        {
+          "id": "A-p79-c0",
+          "doc": "A",
+          "page": 79
+        },
+        {
+          "id": "A-p6-c0",
+          "doc": "A",
+          "page": 6
+        },
+        {
+          "id": "A-p42-c0",
+          "doc": "A",
+          "page": 42
+        },
+        {
+          "id": "A-p21-c2",
+          "doc": "A",
+          "page": 21
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2676,
+      "completion_tokens": 562,
+      "output_tokens": 562,
+      "cached_calls": 1,
+      "latency_s": 1.89
+    },
+    {
+      "id": 5,
+      "question": "Quel est le chiffre d’affaires consolidé de BIOSYNEX au titre de l’exercice 2025 ?",
+      "answer": "je ne trouve pas",
+      "found": false,
+      "citations": [],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "je ne trouve pas",
+            "found": false,
+            "citations": []
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "B-p33-c0",
+          "doc": "B",
+          "page": 33
+        },
+        {
+          "id": "B-p153-c0",
+          "doc": "B",
+          "page": 153
+        },
+        {
+          "id": "A-p22-c3",
+          "doc": "A",
+          "page": 22
+        },
+        {
+          "id": "A-p65-c0",
+          "doc": "A",
+          "page": 65
+        },
+        {
+          "id": "A-p38-c2",
+          "doc": "A",
+          "page": 38
+        },
+        {
+          "id": "A-p7-c0",
+          "doc": "A",
+          "page": 7
+        },
+        {
+          "id": "A-p66-c3",
+          "doc": "A",
+          "page": 66
+        },
+        {
+          "id": "A-p22-c2",
+          "doc": "A",
+          "page": 22
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2980,
+      "completion_tokens": 192,
+      "output_tokens": 192,
+      "cached_calls": 1,
+      "latency_s": 1.12
+    },
+    {
+      "id": 6,
+      "question": "Quel est le code ISIN et le code mnémonique des actions BIOSYNEX, et sur quel marché sont-elles cotées ?",
+      "answer": "Le code ISIN est FR0011005933, le code mnémonique est ALBIO, et les actions sont cotées sur le marché Euronext Growth® Paris.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "A",
+          "page": 98,
+          "quote": "Les actions de BIOSYNEX sont cotées sur le marché Euronext Growth® Paris\n\nCode ISIN : FR0011005933\nCode Mnémonique : ALBIO"
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "Le code ISIN est FR0011005933, le code mnémonique est ALBIO, et les actions sont cotées sur le marché Euronext Growth® Paris.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "A",
+                "page": 98,
+                "quote": "Les actions de BIOSYNEX sont cotées sur le marché Euronext Growth® Paris\n\nCode ISIN : FR0011005933\nCode Mnémonique : ALBIO"
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "A-p98-c0",
+          "doc": "A",
+          "page": 98
+        },
+        {
+          "id": "B-p59-c1",
+          "doc": "B",
+          "page": 59
+        },
+        {
+          "id": "A-p95-c1",
+          "doc": "A",
+          "page": 95
+        },
+        {
+          "id": "A-p71-c0",
+          "doc": "A",
+          "page": 71
+        },
+        {
+          "id": "A-p32-c3",
+          "doc": "A",
+          "page": 32
+        },
+        {
+          "id": "A-p93-c2",
+          "doc": "A",
+          "page": 93
+        },
+        {
+          "id": "A-p27-c0",
+          "doc": "A",
+          "page": 27
+        },
+        {
+          "id": "A-p33-c1",
+          "doc": "A",
+          "page": 33
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2936,
+      "completion_tokens": 372,
+      "output_tokens": 372,
+      "cached_calls": 1,
+      "latency_s": 1.42
+    },
+    {
+      "id": 7,
+      "question": "Quel est le chiffre d’affaires consolidé de FREELANCE.COM au titre de l’exercice 2024, et quelle est sa progression par rapport à l’exercice 2023 ?",
+      "answer": "Le chiffre d’affaires consolidé de FREELANCE.COM pour l’exercice 2024 est de 1 050 M€, soit une progression de +22 % par rapport à l’exercice 2023.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "B",
+          "page": 33,
+          "quote": "Sur l’ensemble de l’exercice, le chiffre d’affaires consolidé de FREELANCE.COM s’est établi à 1 050 M€, en progression de +22 % par rapport au chiffre d’affaires de l’exercice 2023 (+3% par rapport au chiffre d’affaires pro forma 2023 – Voir note 8)"
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "Le chiffre d’affaires consolidé de FREELANCE.COM pour l’exercice 2024 est de 1 050 M€, soit une progression de +22 % par rapport à l’exercice 2023.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "B",
+                "page": 33,
+                "quote": "Sur l’ensemble de l’exercice, le chiffre d’affaires consolidé de FREELANCE.COM s’est établi à 1 050 M€, en progression de +22 % par rapport au chiffre d’affaires de l’exercice 2023 (+3% par rapport au chiffre d’affaires pro forma 2023 – Voir note 8)"
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "B-p33-c0",
+          "doc": "B",
+          "page": 33
+        },
+        {
+          "id": "B-p153-c0",
+          "doc": "B",
+          "page": 153
+        },
+        {
+          "id": "B-p65-c0",
+          "doc": "B",
+          "page": 65
+        },
+        {
+          "id": "B-p62-c1",
+          "doc": "B",
+          "page": 62
+        },
+        {
+          "id": "B-p49-c0",
+          "doc": "B",
+          "page": 49
+        },
+        {
+          "id": "B-p170-c0",
+          "doc": "B",
+          "page": 170
+        },
+        {
+          "id": "B-p18-c1",
+          "doc": "B",
+          "page": 18
+        },
+        {
+          "id": "B-p136-c1",
+          "doc": "B",
+          "page": 136
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 3027,
+      "completion_tokens": 783,
+      "output_tokens": 783,
+      "cached_calls": 1,
+      "latency_s": 2.24
+    },
+    {
+      "id": 8,
+      "question": "Quelle part du chiffre d’affaires 2024 de FREELANCE.COM a été réalisée en France, en montant et en pourcentage du total consolidé ?",
+      "answer": "En 2024, le chiffre d’affaires réalisé en France s’élève à 774 M€ soit 74 % du total consolidé (doc B, page 33). Une autre mention indique 777 M€ pour 74 % du total (doc B, page 153).",
+      "found": true,
+      "citations": [
+        {
+          "doc": "B",
+          "page": 33,
+          "quote": "En France, le chiffre d’affaires de FREELANCE.COM s’est inscrit en hausse de 33% à 774 M€, représentant 74% du total consolidé du Groupe."
+        },
+        {
+          "doc": "B",
+          "page": 153,
+          "quote": "En France, le chiffre d’affaires de FREELANCE.COM s’est inscrit en hausse de 33% à 777 M€, représentant 74% du total consolidé du Groupe."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "En 2024, le chiffre d’affaires réalisé en France s’élève à 774 M€ soit 74 % du total consolidé (doc B, page 33). Une autre mention indique 777 M€ pour 74 % du total (doc B, page 153).",
+            "found": true,
+            "citations": [
+              {
+                "doc": "B",
+                "page": 33,
+                "quote": "En France, le chiffre d’affaires de FREELANCE.COM s’est inscrit en hausse de 33% à 774 M€, représentant 74% du total consolidé du Groupe."
+              },
+              {
+                "doc": "B",
+                "page": 153,
+                "quote": "En France, le chiffre d’affaires de FREELANCE.COM s’est inscrit en hausse de 33% à 777 M€, représentant 74% du total consolidé du Groupe."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0,
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "B-p33-c0",
+          "doc": "B",
+          "page": 33
+        },
+        {
+          "id": "B-p153-c0",
+          "doc": "B",
+          "page": 153
+        },
+        {
+          "id": "B-p65-c0",
+          "doc": "B",
+          "page": 65
+        },
+        {
+          "id": "B-p49-c0",
+          "doc": "B",
+          "page": 49
+        },
+        {
+          "id": "B-p170-c0",
+          "doc": "B",
+          "page": 170
+        },
+        {
+          "id": "B-p4-c3",
+          "doc": "B",
+          "page": 4
+        },
+        {
+          "id": "B-p29-c3",
+          "doc": "B",
+          "page": 29
+        },
+        {
+          "id": "B-p35-c0",
+          "doc": "B",
+          "page": 35
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2880,
+      "completion_tokens": 967,
+      "output_tokens": 967,
+      "cached_calls": 1,
+      "latency_s": 2.65
+    },
+    {
+      "id": 9,
+      "question": "Quelles acquisitions à 100 % FREELANCE.COM a-t-elle réalisées en 2024, et à quelles dates ont-elles été annoncées ?",
+      "answer": "FREELANCE.COM a acquis 100 % du groupe STA, annoncé le 31 janvier 2024, et 100 % du groupe PRIUM, annoncé le 7 octobre 2024.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "B",
+          "page": 10,
+          "quote": "Le 31 janvier 2024, FREELANCE.COM a annoncé la réalisation de l’acquisition de 100% des titres du groupe STA, spécialiste du portage salarial des indépendants et de la mise en relation de consultants hautement qualifiés avec les entreprises."
+        },
+        {
+          "doc": "B",
+          "page": 10,
+          "quote": "Le 7 octobre 2024, FREELANCE.COM a annoncé la réalisation de l’acquisition de 100% des titres du groupe PRIUM, acteur de portage salarial français créé en 2012 et ayant réalisé 56 M€ de chiffre d’affaires en 2023."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "FREELANCE.COM a acquis 100 % du groupe STA, annoncé le 31 janvier 2024, et 100 % du groupe PRIUM, annoncé le 7 octobre 2024.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "B",
+                "page": 10,
+                "quote": "Le 31 janvier 2024, FREELANCE.COM a annoncé la réalisation de l’acquisition de 100% des titres du groupe STA, spécialiste du portage salarial des indépendants et de la mise en relation de consultants hautement qualifiés avec les entreprises."
+              },
+              {
+                "doc": "B",
+                "page": 10,
+                "quote": "Le 7 octobre 2024, FREELANCE.COM a annoncé la réalisation de l’acquisition de 100% des titres du groupe PRIUM, acteur de portage salarial français créé en 2012 et ayant réalisé 56 M€ de chiffre d’affaires en 2023."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0,
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "B-p180-c1",
+          "doc": "B",
+          "page": 180
+        },
+        {
+          "id": "B-p36-c0",
+          "doc": "B",
+          "page": 36
+        },
+        {
+          "id": "B-p38-c1",
+          "doc": "B",
+          "page": 38
+        },
+        {
+          "id": "B-p158-c1",
+          "doc": "B",
+          "page": 158
+        },
+        {
+          "id": "B-p61-c2",
+          "doc": "B",
+          "page": 61
+        },
+        {
+          "id": "B-p10-c1",
+          "doc": "B",
+          "page": 10
+        },
+        {
+          "id": "B-p128-c1",
+          "doc": "B",
+          "page": 128
+        },
+        {
+          "id": "B-p61-c0",
+          "doc": "B",
+          "page": 61
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2722,
+      "completion_tokens": 923,
+      "output_tokens": 923,
+      "cached_calls": 1,
+      "latency_s": 2.52
+    },
+    {
+      "id": 10,
+      "question": "Quels sont le résultat net part du groupe et l’EBITDA consolidé de FREELANCE.COM au titre de l’exercice 2024 ?",
+      "answer": "Le résultat net part du groupe est de 18,0 M€ et l’EBITDA consolidé est de 33,6 M€.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "B",
+          "page": 65,
+          "quote": "Le résultat net part du Groupe ressort à 18,0 M€"
+        },
+        {
+          "doc": "B",
+          "page": 65,
+          "quote": "EBITDA de 33,6 M€"
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "Le résultat net part du groupe est de 18,0 M€ et l’EBITDA consolidé est de 33,6 M€.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "B",
+                "page": 65,
+                "quote": "Le résultat net part du Groupe ressort à 18,0 M€"
+              },
+              {
+                "doc": "B",
+                "page": 65,
+                "quote": "EBITDA de 33,6 M€"
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0,
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "B-p65-c1",
+          "doc": "B",
+          "page": 65
+        },
+        {
+          "id": "B-p153-c0",
+          "doc": "B",
+          "page": 153
+        },
+        {
+          "id": "B-p32-c0",
+          "doc": "B",
+          "page": 32
+        },
+        {
+          "id": "B-p33-c0",
+          "doc": "B",
+          "page": 33
+        },
+        {
+          "id": "B-p152-c0",
+          "doc": "B",
+          "page": 152
+        },
+        {
+          "id": "B-p65-c0",
+          "doc": "B",
+          "page": 65
+        },
+        {
+          "id": "B-p178-c0",
+          "doc": "B",
+          "page": 178
+        },
+        {
+          "id": "B-p57-c0",
+          "doc": "B",
+          "page": 57
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 3734,
+      "completion_tokens": 642,
+      "output_tokens": 642,
+      "cached_calls": 1,
+      "latency_s": 1.72
+    },
+    {
+      "id": 11,
+      "question": "Quel multiple d’EBITDA, ou quel prix d’acquisition, a été retenu pour le rachat de PRIUM par FREELANCE.COM ?",
+      "answer": "Le prix d’acquisition retenu pour le rachat du groupe PRIUM était de 1 013 459 €. Aucun multiple d’EBITDA n’est indiqué dans les documents.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "B",
+          "page": 134,
+          "quote": "du Groupe PRIUM avec leur holding PRIUM INVESTMENT GROUP pour 1 013 459 €"
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "Le prix d’acquisition retenu pour le rachat du groupe PRIUM était de 1 013 459 €. Aucun multiple d’EBITDA n’est indiqué dans les documents.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "B",
+                "page": 16,
+                "quote": "l’acquisition des sociétés du Groupe PRIUM avec leur holding PRIUM INVESTMENT GROUP pour 1 013 459 €"
+              }
+            ]
+          },
+          "verification": {
+            "ok": false,
+            "problems": [
+              "Citation [B p.16] : l'extrait « l’acquisition des sociétés du Groupe PRIUM avec leur holding PRIUM INVESTMENT GR… » ne figure pas mot pour mot sur cette page (score 78/100). Recopier l'extrait exact, ou corriger la page.",
+              "« 1013459 » figure dans la réponse mais dans aucun extrait cité valide : le retirer, ou ajouter la citation exacte qui le contient."
+            ],
+            "citation_scores": [
+              78.0
+            ],
+            "unsupported_numbers": [
+              "1013459"
+            ]
+          }
+        },
+        {
+          "answer": {
+            "answer": "Le prix d’acquisition retenu pour le rachat du groupe PRIUM était de 1 013 459 €. Aucun multiple d’EBITDA n’est indiqué dans les documents.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "B",
+                "page": 134,
+                "quote": "du Groupe PRIUM avec leur holding PRIUM INVESTMENT GROUP pour 1 013 459 €"
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "B-p16-c0",
+          "doc": "B",
+          "page": 16
+        },
+        {
+          "id": "B-p134-c0",
+          "doc": "B",
+          "page": 134
+        },
+        {
+          "id": "B-p57-c2",
+          "doc": "B",
+          "page": 57
+        },
+        {
+          "id": "B-p160-c1",
+          "doc": "B",
+          "page": 160
+        },
+        {
+          "id": "B-p178-c2",
+          "doc": "B",
+          "page": 178
+        },
+        {
+          "id": "B-p33-c2",
+          "doc": "B",
+          "page": 33
+        },
+        {
+          "id": "B-p153-c2",
+          "doc": "B",
+          "page": 153
+        },
+        {
+          "id": "B-p160-c0",
+          "doc": "B",
+          "page": 160
+        }
+      ],
+      "llm_calls": 2,
+      "prompt_tokens": 4684,
+      "completion_tokens": 1123,
+      "output_tokens": 1123,
+      "cached_calls": 2,
+      "latency_s": 4.11
+    },
+    {
+      "id": 12,
+      "question": "Quels sont le siège social, le capital social et le code ISIN de FREELANCE.COM ?",
+      "answer": "Le siège social est 1 parvis de La Défense – 92044 Paris La Défense cedex, le capital social est de 4 522 820,32 euros, le code ISIN est FR0004187367.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "B",
+          "page": 59,
+          "quote": "Siège social : 1 parvis de La Défense – 92044 Paris La Défense cedex"
+        },
+        {
+          "doc": "B",
+          "page": 59,
+          "quote": "Société anonyme au capital de 4 522 820,32 euros"
+        },
+        {
+          "doc": "B",
+          "page": 59,
+          "quote": "code ISIN FR0004187367"
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "Le siège social est 1 parvis de La Défense – 92044 Paris La Défense cedex, le capital social est de 4 522 820,32 euros, le code ISIN est FR0004187367.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "B",
+                "page": 59,
+                "quote": "Siège social : 1 parvis de La Défense – 92044 Paris La Défense cedex"
+              },
+              {
+                "doc": "B",
+                "page": 59,
+                "quote": "Société anonyme au capital de 4 522 820,32 euros"
+              },
+              {
+                "doc": "B",
+                "page": 59,
+                "quote": "code ISIN FR0004187367"
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0,
+              100.0,
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "B-p59-c0",
+          "doc": "B",
+          "page": 59
+        },
+        {
+          "id": "B-p72-c1",
+          "doc": "B",
+          "page": 72
+        },
+        {
+          "id": "B-p119-c0",
+          "doc": "B",
+          "page": 119
+        },
+        {
+          "id": "B-p146-c0",
+          "doc": "B",
+          "page": 146
+        },
+        {
+          "id": "B-p59-c1",
+          "doc": "B",
+          "page": 59
+        },
+        {
+          "id": "B-p18-c1",
+          "doc": "B",
+          "page": 18
+        },
+        {
+          "id": "B-p136-c1",
+          "doc": "B",
+          "page": 136
+        },
+        {
+          "id": "B-p179-c0",
+          "doc": "B",
+          "page": 179
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2450,
+      "completion_tokens": 615,
+      "output_tokens": 615,
+      "cached_calls": 1,
+      "latency_s": 1.87
+    },
+    {
+      "id": 13,
+      "question": "Quel est le chiffre d’affaires du groupe Spineway au titre de l’exercice 2024, et quelle est sa croissance organique par rapport à 2023 ?",
+      "answer": "Le chiffre d’affaires du groupe Spineway pour l’exercice 2024 est de 12,0 M€, avec une croissance organique de 14 % par rapport à 2023.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "C",
+          "page": 8,
+          "quote": "Le Groupe Spineway réalise sur l’exercice 2024 un chiffre d’affaires annuel de 12,0 M€, représentant une croissance organique de 14% (sans effet périmètre) par rapport à l’exercice 2023."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "Le chiffre d’affaires du groupe Spineway pour l’exercice 2024 est de 12,0 M€, avec une croissance organique de 14 % par rapport à 2023.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "C",
+                "page": 8,
+                "quote": "Le Groupe Spineway réalise sur l’exercice 2024 un chiffre d’affaires annuel de 12,0 M€, représentant une croissance organique de 14% (sans effet périmètre) par rapport à l’exercice 2023."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "B-p65-c0",
+          "doc": "B",
+          "page": 65
+        },
+        {
+          "id": "C-p8-c0",
+          "doc": "C",
+          "page": 8
+        },
+        {
+          "id": "C-p26-c0",
+          "doc": "C",
+          "page": 26
+        },
+        {
+          "id": "C-p9-c2",
+          "doc": "C",
+          "page": 9
+        },
+        {
+          "id": "C-p20-c1",
+          "doc": "C",
+          "page": 20
+        },
+        {
+          "id": "C-p24-c0",
+          "doc": "C",
+          "page": 24
+        },
+        {
+          "id": "C-p18-c0",
+          "doc": "C",
+          "page": 18
+        },
+        {
+          "id": "C-p20-c0",
+          "doc": "C",
+          "page": 20
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2811,
+      "completion_tokens": 502,
+      "output_tokens": 502,
+      "cached_calls": 1,
+      "latency_s": 1.62
+    },
+    {
+      "id": 14,
+      "question": "Comment le chiffre d’affaires 2024 de Spineway se répartit-il entre l’Amérique latine, l’Asie et l’Europe ?",
+      "answer": "En 2024, le chiffre d’affaires de Spineway s’élève à 4,2 M€ en Amérique latine, 1,9 M€ en Asie et 5,3 M€ en Europe.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "C",
+          "page": 8,
+          "quote": "permet au Groupe de réaliser un chiffre d’affaires annuel de 4,2 M€ en Amérique Latine (+ 35% par rapport à 2023) et de 1,9 M€ en Asie (+ 12%). En Europe, après un 4ème trimestre affecté par le décalage du démarrage de nouvelles gammes, les ventes annuelles s’apprécient de 2,5% sur l’exercice pour s’établir à 5,3 M€."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "En 2024, le chiffre d’affaires de Spineway s’élève à 4,2 M€ en Amérique latine, 1,9 M€ en Asie et 5,3 M€ en Europe.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "C",
+                "page": 8,
+                "quote": "permet au Groupe de réaliser un chiffre d’affaires annuel de 4,2 M€ en Amérique Latine (+ 35% par rapport à 2023) et de 1,9 M€ en Asie (+ 12%). En Europe, après un 4ème trimestre affecté par le décalage du démarrage de nouvelles gammes, les ventes annuelles s’apprécient de 2,5% sur l’exercice pour s’établir à 5,3 M€."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "C-p8-c0",
+          "doc": "C",
+          "page": 8
+        },
+        {
+          "id": "C-p26-c0",
+          "doc": "C",
+          "page": 26
+        },
+        {
+          "id": "C-p8-c1",
+          "doc": "C",
+          "page": 8
+        },
+        {
+          "id": "C-p18-c0",
+          "doc": "C",
+          "page": 18
+        },
+        {
+          "id": "C-p20-c1",
+          "doc": "C",
+          "page": 20
+        },
+        {
+          "id": "C-p22-c0",
+          "doc": "C",
+          "page": 22
+        },
+        {
+          "id": "C-p7-c0",
+          "doc": "C",
+          "page": 7
+        },
+        {
+          "id": "C-p25-c0",
+          "doc": "C",
+          "page": 25
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2689,
+      "completion_tokens": 1011,
+      "output_tokens": 1011,
+      "cached_calls": 1,
+      "latency_s": 3.19
+    },
+    {
+      "id": 15,
+      "question": "Où se situe le siège social de Spineway SA, et quel est son numéro d’immatriculation au RCS ?",
+      "answer": "Le siège social de Spineway SA se trouve au 7, allée Moulin Berger – 69130 Ecully et son numéro d’immatriculation au RCS est 484 163 985.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "C",
+          "page": 7,
+          "quote": "Spineway SA est une société anonyme à conseil d’administration, de droit français, mère du groupe. Elle est enregistrée au Registre du Commerce et des Sociétés de Lyon sous le numéro 484 163 985. Le siège social de la société est situé à l’adresse suivante : 7, allée Moulin Berger – 69130 Ecully."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "Le siège social de Spineway SA se trouve au 7, allée Moulin Berger – 69130 Ecully et son numéro d’immatriculation au RCS est 484 163 985.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "C",
+                "page": 7,
+                "quote": "Spineway SA est une société anonyme à conseil d’administration, de droit français, mère du groupe. Elle est enregistrée au Registre du Commerce et des Sociétés de Lyon sous le numéro 484 163 985. Le siège social de la société est situé à l’adresse suivante : 7, allée Moulin Berger – 69130 Ecully."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "C-p7-c1",
+          "doc": "C",
+          "page": 7
+        },
+        {
+          "id": "C-p7-c0",
+          "doc": "C",
+          "page": 7
+        },
+        {
+          "id": "C-p8-c1",
+          "doc": "C",
+          "page": 8
+        },
+        {
+          "id": "C-p8-c2",
+          "doc": "C",
+          "page": 8
+        },
+        {
+          "id": "A-p31-c3",
+          "doc": "A",
+          "page": 31
+        },
+        {
+          "id": "A-p31-c0",
+          "doc": "A",
+          "page": 31
+        },
+        {
+          "id": "C-p11-c0",
+          "doc": "C",
+          "page": 11
+        },
+        {
+          "id": "C-p11-c1",
+          "doc": "C",
+          "page": 11
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2968,
+      "completion_tokens": 500,
+      "output_tokens": 500,
+      "cached_calls": 1,
+      "latency_s": 1.61
+    },
+    {
+      "id": 16,
+      "question": "Quel est le résultat net des entreprises intégrées de Spineway au titre de l’exercice 2024 ?",
+      "answer": "-3 865",
+      "found": true,
+      "citations": [
+        {
+          "doc": "C",
+          "page": 5,
+          "quote": "Résultat Net des Entreprises Intégrées -3 865"
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "-3 865",
+            "found": true,
+            "citations": [
+              {
+                "doc": "C",
+                "page": 5,
+                "quote": "Résultat Net des Entreprises Intégrées -3 865"
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "C-p5-c0",
+          "doc": "C",
+          "page": 5
+        },
+        {
+          "id": "A-p48-c1",
+          "doc": "A",
+          "page": 48
+        },
+        {
+          "id": "C-p18-c1",
+          "doc": "C",
+          "page": 18
+        },
+        {
+          "id": "C-p27-c0",
+          "doc": "C",
+          "page": 27
+        },
+        {
+          "id": "C-p22-c1",
+          "doc": "C",
+          "page": 22
+        },
+        {
+          "id": "C-p19-c0",
+          "doc": "C",
+          "page": 19
+        },
+        {
+          "id": "C-p28-c0",
+          "doc": "C",
+          "page": 28
+        },
+        {
+          "id": "C-p12-c1",
+          "doc": "C",
+          "page": 12
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2354,
+      "completion_tokens": 189,
+      "output_tokens": 189,
+      "cached_calls": 1,
+      "latency_s": 1.06
+    },
+    {
+      "id": 17,
+      "question": "Sur quel marché et sous quel code ISIN les actions Spineway sont-elles cotées, d’après les documents fournis ?",
+      "answer": "je ne trouve pas",
+      "found": false,
+      "citations": [],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "je ne trouve pas",
+            "found": false,
+            "citations": []
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "A-p98-c0",
+          "doc": "A",
+          "page": 98
+        },
+        {
+          "id": "B-p59-c1",
+          "doc": "B",
+          "page": 59
+        },
+        {
+          "id": "C-p7-c0",
+          "doc": "C",
+          "page": 7
+        },
+        {
+          "id": "C-p19-c0",
+          "doc": "C",
+          "page": 19
+        },
+        {
+          "id": "C-p13-c0",
+          "doc": "C",
+          "page": 13
+        },
+        {
+          "id": "C-p8-c1",
+          "doc": "C",
+          "page": 8
+        },
+        {
+          "id": "C-p7-c1",
+          "doc": "C",
+          "page": 7
+        },
+        {
+          "id": "C-p28-c0",
+          "doc": "C",
+          "page": 28
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2859,
+      "completion_tokens": 173,
+      "output_tokens": 173,
+      "cached_calls": 1,
+      "latency_s": 0.79
+    },
+    {
+      "id": 18,
+      "question": "Selon le modèle de NDA de l’European IP Helpdesk, une information doit-elle être nouvelle, brevetable ou constituer un secret d’affaires pour être protégée au titre des informations confidentielles ?",
+      "answer": "Non, une information n’a pas besoin d’être nouvelle, brevetable ou constituer un secret d’affaires pour être protégée au titre des informations confidentielles.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "D",
+          "page": 4,
+          "quote": "1.2 The Parties agree hereby that Confidential Information needs not to be novel, unique, patentable, copyrightable or constitutes a trade secret in order to be designated Confidential Information and therefore protected."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "Non, une information n’a pas besoin d’être nouvelle, brevetable ou constituer un secret d’affaires pour être protégée au titre des informations confidentielles.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "D",
+                "page": 4,
+                "quote": "1.2 The Parties agree hereby that Confidential Information needs not to be novel, unique, patentable, copyrightable or constitutes a trade secret in order to be designated Confidential Information and therefore protected."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "D-p1-c0",
+          "doc": "D",
+          "page": 1
+        },
+        {
+          "id": "D-p9-c0",
+          "doc": "D",
+          "page": 9
+        },
+        {
+          "id": "D-p4-c0",
+          "doc": "D",
+          "page": 4
+        },
+        {
+          "id": "D-p2-c0",
+          "doc": "D",
+          "page": 2
+        },
+        {
+          "id": "D-p2-c1",
+          "doc": "D",
+          "page": 2
+        },
+        {
+          "id": "D-p2-c2",
+          "doc": "D",
+          "page": 2
+        },
+        {
+          "id": "D-p4-c1",
+          "doc": "D",
+          "page": 4
+        },
+        {
+          "id": "D-p5-c2",
+          "doc": "D",
+          "page": 5
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 1922,
+      "completion_tokens": 379,
+      "output_tokens": 379,
+      "cached_calls": 1,
+      "latency_s": 1.28
+    },
+    {
+      "id": 19,
+      "question": "Que doit faire la partie réceptrice des copies des informations confidentielles à l’issue des discussions, en cas de résiliation, ou sur demande de la partie divulgatrice ? Quelle est la durée de l’obligation de confidentialité portant sur les informations révélées pendant la durée de l’accord ?",
+      "answer": "La partie réceptrice doit, dès que possible, retourner ou détruire toutes les copies (sous toute forme) des informations confidentielles, y compris les notes et dérivés, dès la fin des discussions, la résiliation du contrat ou à la demande du divulgateur. L’obligation de confidentialité sur les informations révélées pendant la durée de l’accord demeure à durée indéterminée.",
+      "found": true,
+      "citations": [
+        {
+          "doc": "D",
+          "page": 6,
+          "quote": "3.7 The Receiving Party shall promptly return or destroy all copies (in whatever form reproduced or stored), including all notes and derivatives of the Confidential Information disclosed under this Agreement, upon the earlier of (i) the completion or termination of the dealings contemplated in this Agreement; (ii) or the termination of this Agreement; (iii) or at the time the Disclosing Party may request it to the Receiving Party."
+        },
+        {
+          "doc": "D",
+          "page": 6,
+          "quote": "3.8 Notwithstanding the foregoing, the Receiving Party may retain such of its documents as required to comply with mandatory law, provided that such Confidential Information or copies thereof shall be subject to an indefinite confidentiality obligation."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "La partie réceptrice doit, dès que possible, retourner ou détruire toutes les copies (sous toute forme) des informations confidentielles, y compris les notes et dérivés, dès la fin des discussions, la résiliation du contrat ou à la demande du divulgateur. L’obligation de confidentialité sur les informations révélées pendant la durée de l’accord demeure à durée indéterminée.",
+            "found": true,
+            "citations": [
+              {
+                "doc": "D",
+                "page": 6,
+                "quote": "3.7 The Receiving Party shall promptly return or destroy all copies (in whatever form reproduced or stored), including all notes and derivatives of the Confidential Information disclosed under this Agreement, upon the earlier of (i) the completion or termination of the dealings contemplated in this Agreement; (ii) or the termination of this Agreement; (iii) or at the time the Disclosing Party may request it to the Receiving Party."
+              },
+              {
+                "doc": "D",
+                "page": 6,
+                "quote": "3.8 Notwithstanding the foregoing, the Receiving Party may retain such of its documents as required to comply with mandatory law, provided that such Confidential Information or copies thereof shall be subject to an indefinite confidentiality obligation."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0,
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "D-p6-c1",
+          "doc": "D",
+          "page": 6
+        },
+        {
+          "id": "A-p37-c1",
+          "doc": "A",
+          "page": 37
+        },
+        {
+          "id": "D-p5-c1",
+          "doc": "D",
+          "page": 5
+        },
+        {
+          "id": "D-p5-c0",
+          "doc": "D",
+          "page": 5
+        },
+        {
+          "id": "D-p6-c0",
+          "doc": "D",
+          "page": 6
+        },
+        {
+          "id": "D-p6-c2",
+          "doc": "D",
+          "page": 6
+        },
+        {
+          "id": "D-p4-c1",
+          "doc": "D",
+          "page": 4
+        },
+        {
+          "id": "D-p2-c0",
+          "doc": "D",
+          "page": 2
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 2424,
+      "completion_tokens": 895,
+      "output_tokens": 895,
+      "cached_calls": 1,
+      "latency_s": 2.42
+    },
+    {
+      "id": 20,
+      "question": "Quel droit applicable et quel tribunal compétent le modèle de NDA désigne-t-il ?",
+      "answer": "Le modèle ne précise pas le droit applicable ni le tribunal compétent ; il indique « the laws of [choose the applicable law] » et « the court of [choose the jurisdiction to settle disputes] ».",
+      "found": true,
+      "citations": [
+        {
+          "doc": "D",
+          "page": 7,
+          "quote": "This Agreement shall be construed and interpreted by the laws of [choose the applicable law]. The court of [choose the jurisdiction to settle disputes] shall have jurisdiction."
+        },
+        {
+          "doc": "D",
+          "page": 7,
+          "quote": "This Agreement shall be construed and interpreted by the laws of [choose the applicable law]. The court of [choose the jurisdiction to settle disputes] shall have jurisdiction."
+        }
+      ],
+      "verified": true,
+      "fallback_not_found": false,
+      "attempts": [
+        {
+          "answer": {
+            "answer": "Le modèle ne précise pas le droit applicable ni le tribunal compétent ; il indique « the laws of [choose the applicable law] » et « the court of [choose the jurisdiction to settle disputes] ».",
+            "found": true,
+            "citations": [
+              {
+                "doc": "D",
+                "page": 7,
+                "quote": "This Agreement shall be construed and interpreted by the laws of [choose the applicable law]. The court of [choose the jurisdiction to settle disputes] shall have jurisdiction."
+              },
+              {
+                "doc": "D",
+                "page": 7,
+                "quote": "This Agreement shall be construed and interpreted by the laws of [choose the applicable law]. The court of [choose the jurisdiction to settle disputes] shall have jurisdiction."
+              }
+            ]
+          },
+          "verification": {
+            "ok": true,
+            "problems": [],
+            "citation_scores": [
+              100.0,
+              100.0
+            ],
+            "unsupported_numbers": []
+          }
+        }
+      ],
+      "retrieved": [
+        {
+          "id": "D-p7-c2",
+          "doc": "D",
+          "page": 7
+        },
+        {
+          "id": "D-p6-c2",
+          "doc": "D",
+          "page": 6
+        },
+        {
+          "id": "D-p2-c2",
+          "doc": "D",
+          "page": 2
+        },
+        {
+          "id": "D-p7-c1",
+          "doc": "D",
+          "page": 7
+        },
+        {
+          "id": "D-p4-c2",
+          "doc": "D",
+          "page": 4
+        },
+        {
+          "id": "D-p8-c1",
+          "doc": "D",
+          "page": 8
+        },
+        {
+          "id": "D-p5-c2",
+          "doc": "D",
+          "page": 5
+        },
+        {
+          "id": "D-p2-c1",
+          "doc": "D",
+          "page": 2
+        }
+      ],
+      "llm_calls": 1,
+      "prompt_tokens": 1690,
+      "completion_tokens": 522,
+      "output_tokens": 522,
+      "cached_calls": 1,
+      "latency_s": 3.59
+    }
+  ]
+}

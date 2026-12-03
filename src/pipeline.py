@@ -4,7 +4,7 @@ Usage :
   python -m src.pipeline --mode baseline     # recherche + LLM, réponse acceptée telle quelle
   python -m src.pipeline --mode improved     # + vérificateur de citations, 1 nouvelle tentative, sinon « je ne trouve pas »
   python -m src.pipeline --mode improved --questions 5,11,17   # sous-ensemble
-  python -m src.pipeline --mode improved --model gemini-3.8-flash --out outputs/flash --publish
+  python -m src.pipeline --mode improved --out outputs/groq --publish   # série de référence (+ ANSWERS.md)
 
 Sorties : <out>/answers_<mode>.json et <out>/answers_<mode>.md (out = outputs par défaut) ;
 avec --publish (mode improved), les réponses sont aussi copiées dans ANSWERS.md à la racine.
@@ -30,12 +30,13 @@ MAX_ATTEMPTS = 2  # mode improved : 1 réponse + 1 nouvelle tentative après rej
 
 
 def answer_question(question: str, retriever: Retriever, llm: LLMClient, mode: str,
-                    on_step: Callable[..., None] | None = None) -> dict:
+                    on_step: Callable[..., None] | None = None, top_k: int = TOP_K) -> dict:
     """on_step (facultatif) est appelé à chaque étape : "search", "retrieved" (chunks=...),
-    "generate" (attempt=n), "verify" (attempt=n). Sert à la démo pour afficher la progression réelle."""
+    "generate" (attempt=n), "verify" (attempt=n). Sert à la démo pour afficher la progression réelle.
+    top_k : nombre d'extraits envoyés au LLM (à réduire pour un quota de tokens serré, dans les deux modes)."""
     notify = on_step or (lambda step, **info: None)
     notify("search")
-    chunks = retriever.search(question, k=TOP_K)
+    chunks = retriever.search(question, k=top_k)
     notify("retrieved", chunks=chunks)
     messages = build_messages(question, chunks)
     attempts, usages = [], []
@@ -94,7 +95,9 @@ def main() -> None:
     parser.add_argument("--mode", choices=["baseline", "improved"], required=True)
     parser.add_argument("--questions", help="ids séparés par des virgules (défaut : toutes)")
     parser.add_argument("--model", help="modèle LLM (défaut : LLM_MODEL du .env)")
-    parser.add_argument("--out", default="outputs", help="dossier de sortie (ex. outputs/flash)")
+    parser.add_argument("--out", default="outputs", help="dossier de sortie (ex. outputs/groq)")
+    parser.add_argument("--top-k", type=int, default=TOP_K,
+                        help=f"extraits envoyés au LLM (défaut {TOP_K}) ; même valeur pour baseline et improved")
     parser.add_argument("--publish", action="store_true",
                         help="mode improved : copier aussi les réponses dans ANSWERS.md à la racine (rendu final)")
     args = parser.parse_args()
@@ -106,17 +109,18 @@ def main() -> None:
         questions = [q for q in questions if q["id"] in wanted]
 
     retriever, llm = Retriever(), LLMClient(model=args.model)
-    print(f"Mode {args.mode} | modèle {llm.model} | {len(retriever.chunks)} chunks | top-{TOP_K}")
+    print(f"Mode {args.mode} | modèle {llm.model} | {len(retriever.chunks)} chunks | top-{args.top_k}")
 
     results, start = [], time.monotonic()
     for q in questions:
-        r = {"id": q["id"], "question": q["question"], **answer_question(q["question"], retriever, llm, args.mode)}
+        r = {"id": q["id"], "question": q["question"],
+             **answer_question(q["question"], retriever, llm, args.mode, top_k=args.top_k)}
         results.append(r)
         status = "vérifiée" if r["verified"] else ("REJETÉE -> je ne trouve pas" if r["fallback_not_found"] else "non vérifiée")
         print(f"Q{q['id']:>2} [{r['llm_calls']} appel(s), {status}] {r['answer'][:110]}")
 
     out_dir.mkdir(parents=True, exist_ok=True)
-    meta = {"mode": args.mode, "model": llm.model, "top_k": TOP_K, "n_chunks": len(retriever.chunks)}
+    meta = {"mode": args.mode, "model": llm.model, "top_k": args.top_k, "n_chunks": len(retriever.chunks)}
     (out_dir / f"answers_{args.mode}.json").write_text(
         json.dumps({"meta": meta, "results": results}, ensure_ascii=False, indent=2), encoding="utf-8")
     md = to_markdown(results, f"{args.mode}, {llm.model}")

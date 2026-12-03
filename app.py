@@ -34,7 +34,7 @@ import pymupdf
 from dotenv import load_dotenv
 from PIL import Image
 
-from eval.eval import evaluate, prices_for, summarize
+from eval.eval import evaluate, load_manual, prices_for, summarize
 from scripts.download_pdfs import CORPUS
 from scripts.find_image_pages import analyse_pdf
 from src.llm import LLMClient
@@ -332,8 +332,7 @@ def load_eval(folder: Path, mode: str, suffix: str) -> tuple[pd.DataFrame, str] 
         return pd.read_csv(csv, encoding="utf-8-sig"), model
     if answers.exists():
         gold = {g["id"]: g for g in json.loads((ROOT / "eval" / "gold.json").read_text(encoding="utf-8"))}
-        manual_path = ROOT / "eval" / "manual_review.json"
-        manual = json.loads(manual_path.read_text(encoding="utf-8")) if manual_path.exists() else {}
+        manual = load_manual(ROOT / "eval" / "manual_review.json")
         return evaluate(answers, mode, gold, {q["id"]: q["question"] for q in QUESTIONS}, manual)
     return None
 
@@ -392,7 +391,8 @@ def render_eval(folder_name: str | None) -> str:
     b, a = dfs["baseline"], dfs["improved"]
     html = [f'<p class="rk-lead">Dossier <b>{escape(folder_name)}</b> · modèle <b>{escape(model)}</b>. '
             'Avant = recherche + LLM, réponse acceptée telle quelle. Après = même chaîne + vérificateur de '
-            'citations (une nouvelle tentative, sinon « je ne trouve pas »). Réponses attendues rédigées à la main.</p>',
+            'citations (une nouvelle tentative, sinon « je ne trouve pas »). Réponses attendues rédigées à la main ; '
+            'scores après relecture manuelle (détail des corrections dans eval_comparison.md).</p>',
             '<div class="rk-stats">',
             stat_card("Bonnes réponses", "réponse complète, ou « je ne trouve pas » quand il le faut",
                       count(b, "correct"), count(a, "correct")),
@@ -429,8 +429,12 @@ def render_eval(folder_name: str | None) -> str:
             cells.append("<td>–</td><td>–</td>" if row is None else
                          f"<td>{mark(row['correct'])}</td><td>{mark(row['invention'], invert=True)}</td>")
         after = by_q.get("improved")
-        reason = after.loc[qid]["raison"] if after is not None and qid in after.index else ""
-        cells.append(f'<td style="color:var(--muted);font-size:15px">{escape("" if pd.isna(reason) else str(reason))}</td>')
+        row = after.loc[qid] if after is not None and qid in after.index else None
+        reason = "" if row is None or pd.isna(row["raison"]) else str(row["raison"])
+        review = "" if row is None or pd.isna(row.get("revue_manuelle", "")) else str(row.get("revue_manuelle", ""))
+        if review:  # la relecture manuelle a corrigé le jugement : sa raison remplace le motif automatique
+            reason = f"Relecture manuelle : {review}"
+        cells.append(f'<td style="color:var(--muted);font-size:15px">{escape(reason)}</td>')
         lines.append(f"<tr>{''.join(cells)}</tr>")
     html.append('<h2 class="rk-section">Par question</h2><div class="rk-card"><table class="rk-table"><tr><th>Q</th>'
                 '<th>Question</th><th>Avant : bonne</th><th>Avant : invention</th><th>Après : bonne</th>'
@@ -501,7 +505,7 @@ def image_gallery(choice: str) -> list[tuple[Image.Image, str]]:
 # --------------------------------------------------------------------------------------------------
 # Mise en page
 # --------------------------------------------------------------------------------------------------
-default_model = os.getenv("LLM_MODEL", "gemini-3.8-flash")
+default_model = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 DOC_CHOICES = [f"{d} · {DOCS[d][0]}" for d in DOCS]
 HEADER = ('<header class="rk-header"><div class="rk-kicker">Due diligence · analyse de documents financiers</div>'
           '<h1>Assistant de due diligence <em>documentaire</em></h1>'
@@ -528,7 +532,8 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
                 clear = gr.Button("Effacer", variant="secondary", size="lg", scale=0, min_width=140)
             with gr.Accordion("Options", open=False):
                 with gr.Row():
-                    model = gr.Dropdown(sorted({default_model, "gemini-3.8-flash", "gemini-3.1-flash-lite"}),
+                    # Le fournisseur (URL, clé) vient de .env : on ne propose que des modèles du même fournisseur.
+                    model = gr.Dropdown(sorted({default_model, "openai/gpt-oss-120b"}),
                                         value=default_model, label="Modèle", allow_custom_value=True)
                     cache_only = gr.Checkbox(value=False, label="Cache seulement (aucun appel à l'API)")
             output = gr.HTML()

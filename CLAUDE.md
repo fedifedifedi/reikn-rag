@@ -29,10 +29,10 @@ pipeline (`outputs/image_pages.md`). Le document D est en anglais, les questions
 |---|---|---|
 | Ingestion | `src/ingest.py` | PyMuPDF, une ligne par page (`doc`, `page`, texte) dans `data/pages.jsonl` |
 | Recherche | `src/retrieve.py` | Chunks (~1 200 caractères, chevauchement, page d'origine conservée) ; BM25 + embeddings multilingues locaux (`intfloat/multilingual-e5-small`) ; fusion RRF ; 2 premiers résultats BM25 toujours gardés ; top-8 |
-| Génération | `src/generate.py`, `src/llm.py` | LLM via une API compatible OpenAI (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` dans `.env`), `temperature=0`, sortie JSON stricte `{"answer", "found", "citations": [{"doc", "page", "quote"}]}` ; cache disque, délai entre appels, nouvelles tentatives |
+| Génération | `src/generate.py`, `src/llm.py` | LLM via une API compatible OpenAI (`LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` dans `.env` ; Groq `openai/gpt-oss-120b` par défaut, Gemini en alternative), `temperature=0`, sortie JSON stricte `{"answer", "found", "citations": [{"doc", "page", "quote"}]}` ; cache disque, délai entre appels, nouvelles tentatives |
 | Vérification | `src/verify.py` | Règles déterministes, sans LLM : l'extrait existe sur la page citée (rapidfuzz ≥ 90, nombres identiques à la page) ; chaque nombre et code de la réponse figure dans un extrait cité |
 | Pipeline | `src/pipeline.py` | `--mode baseline` (réponse acceptée telle quelle) ou `improved` (vérificateur, 1 nouvelle tentative, sinon « je ne trouve pas ») ; `on_step` facultatif pour suivre les étapes |
-| Évaluation | `eval/eval.py`, `eval/gold.json` | Bonnes réponses, bonnes sources, inventions, « je ne trouve pas » corrects, omissions, coût ; tableaux Markdown + CSV avant / après |
+| Évaluation | `eval/eval.py`, `eval/gold.json`, `eval/manual_review.json` | Bonnes réponses, bonnes sources, inventions, « je ne trouve pas » corrects, omissions, coût ; scores automatiques et après relecture séparés ; tableaux Markdown + CSV avant / après |
 | Démo | `app.py`, `ui/style.css`, `ui/effects.js` | Gradio : onglets Assistant, Évaluation, Corpus |
 
 Invention = réponse affirmative alors que l'information est absente, OU fait non étayé par l'extrait cité.
@@ -41,9 +41,9 @@ Invention = réponse affirmative alors que l'information est absente, OU fait no
 
 ```bash
 python scripts/download_pdfs.py && python -m src.ingest && python -m eval.check_gold
-python -m src.pipeline --mode baseline --out outputs/flash
-python -m src.pipeline --mode improved --out outputs/flash --publish   # + ANSWERS.md
-python eval/eval.py --dir outputs/flash
+python -m src.pipeline --mode baseline --out outputs/groq
+python -m src.pipeline --mode improved --out outputs/groq --publish   # + ANSWERS.md
+python eval/eval.py --dir outputs/groq     # outputs/groq = résultats de référence du rendu
 python -m eval.retrieval_recall      # rappel@k des variantes de recherche
 python app.py                        # démo, http://127.0.0.1:7860
 ```
