@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"Le code ISIN est FR0011005933, le code mnémonique est ALBIO, et les actions sont cotées sur le marché Euronext Growth® Paris.\",\"found\":true,\"citations\":[{\"doc\":\"A\",\"page\":98,\"quote\":\"Les actions de BIOSYNEX sont cotées sur le marché Euronext Growth® Paris\\n\\nCode ISIN : FR0011005933\\nCode Mnémonique : ALBIO\"}]}",
+ "prompt_tokens": 2936,
+ "completion_tokens": 372,
+ "total_tokens": 3308,
+ "latency_s": 1.42
+}

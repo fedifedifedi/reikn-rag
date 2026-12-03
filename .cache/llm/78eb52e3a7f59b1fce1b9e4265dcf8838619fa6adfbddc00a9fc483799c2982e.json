@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"Le siège social est 1 parvis de La Défense – 92044 Paris La Défense cedex, le capital social est de 4 522 820,32 euros, le code ISIN est FR0004187367.\",\"found\":true,\"citations\":[{\"doc\":\"B\",\"page\":59,\"quote\":\"Siège social : 1 parvis de La Défense – 92044 Paris La Défense cedex\"},{\"doc\":\"B\",\"page\":59,\"quote\":\"Société anonyme au capital de 4 522 820,32 euros\"},{\"doc\":\"B\",\"page\":59,\"quote\":\"code ISIN FR0004187367\"}]}",
+ "prompt_tokens": 2450,
+ "completion_tokens": 615,
+ "total_tokens": 3065,
+ "latency_s": 1.87
+}

@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"Le modèle ne précise pas le droit applicable ni le tribunal compétent ; il indique « the laws of [choose the applicable law] » et « the court of [choose the jurisdiction to settle disputes] ».\",\"found\":true,\"citations\":[{\"doc\":\"D\",\"page\":7,\"quote\":\"This Agreement shall be construed and interpreted by the laws of [choose the applicable law]. The court of [choose the jurisdiction to settle disputes] shall have jurisdiction.\"},{\"doc\":\"D\",\"page\":7,\"quote\":\"This Agreement shall be construed and interpreted by the laws of [choose the applicable law]. The court of [choose the jurisdiction to settle disputes] shall have jurisdiction.\"}]}",
+ "prompt_tokens": 1690,
+ "completion_tokens": 522,
+ "total_tokens": 2212,
+ "latency_s": 3.59
+}

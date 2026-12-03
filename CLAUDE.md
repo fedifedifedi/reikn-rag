@@ -59,6 +59,7 @@ python app.py                        # démo, http://127.0.0.1:7860
 - Baseline et improved partagent la même recherche et le même premier prompt : seul le vérificateur change,
   pour que l'écart avant / après mesure son effet et rien d'autre.
 - Ne pas vider `.cache/llm/` sans raison : il évite de consommer le quota et rend les résultats reproductibles.
+  Les 21 fichiers de la série officielle y sont versionnés (`git add -f`) : la démo tourne sans clé depuis un clone.
 - Démo : tout le visuel est fait maison (CSS / SVG), sans image, logo ni texte repris d'un site tiers ;
   lisibilité d'abord, animations discrètes, respect de `prefers-reduced-motion`.
 - Mesurer avant d'affirmer : tout chiffre cité dans un document vient d'un fichier de `outputs/`.

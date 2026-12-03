@@ -8,6 +8,9 @@ Si l'information est absente, l'assistant répond exactement « je ne trouve pas
 
 *Démo (`python app.py`) : réponse servie depuis le cache, vérifiée sur la page citée ; puis les scores avant / après le vérificateur.*
 
+**Résultats** (`openai/gpt-oss-120b`, après relecture manuelle ; détail dans `REPORT.md`) : avec le vérificateur,
+18 bonnes réponses sur 20, 16 bonnes sources sur 18, et les inventions passent de 2 à 1.
+
 | Id | Document | Pages |
 |---|---|---|
 | A | BIOSYNEX, rapport financier annuel 2024 | 98 |
@@ -41,7 +44,8 @@ Les mesures qui justifient les choix de recherche sont dans `outputs/retrieval_r
 
 ## Installation
 
-Prérequis : Python 3.11 ou plus récent, environ 500 Mo d'espace disque (modèle d'embeddings), une clé API Groq gratuite.
+Prérequis : Python 3.11 ou plus récent, environ 500 Mo d'espace disque (modèle d'embeddings), une clé API Groq gratuite pour poser
+de nouvelles questions (la démo des 20 questions du test fonctionne sans clé, voir « Démo »).
 
 ```bash
 python -m venv .venv
@@ -59,7 +63,7 @@ cp .env.example .env        # Windows : copy .env.example .env
 
 `.env.example` est déjà réglé pour Groq (`LLM_BASE_URL=https://api.groq.com/openai/v1`,
 `LLM_MODEL=openai/gpt-oss-120b`). L'offre gratuite limite gpt-oss-120b à 8 000 tokens par minute, d'où
-`LLM_MIN_INTERVAL_SECONDS=40`. Une série complète (baseline + improved) consomme environ 70 000 tokens ; le quota
+`LLM_MIN_INTERVAL_SECONDS=40`. Une série complète (baseline + improved) a consommé environ 68 000 tokens ; le quota
 journalier se consulte sur https://console.groq.com/settings/limits.
 
 **Alternative Gemini :** clé gratuite sur https://aistudio.google.com/apikey, puis dans `.env` :
@@ -110,7 +114,8 @@ Trois onglets :
   citations (document, page, extrait, lien « ouvrir le PDF à cette page »), le verdict du vérificateur
   (« Citation vérifiée » ou « Rejetée → je ne trouve pas », avec la raison), puis modèle, tokens, temps et coût
   estimé. Les questions déjà traitées sont servies depuis le cache ; dans « Options avancées », la case « Cache
-  seulement » garantit qu'aucun appel à l'API n'est fait (utile si le quota est épuisé).
+  seulement » garantit qu'aucun appel à l'API n'est fait (utile si le quota est épuisé). Sans clé dans `.env`,
+  cette case est cochée d'office.
 - **Évaluation** : tableau avant / après lu depuis `outputs/groq/` (ou un autre dossier de `outputs/`), scores
   après relecture manuelle, chiffres clés en grand.
 - **Corpus** : les 4 PDF, leur nombre de pages et les pages en image (non lues, faute d'OCR).
@@ -120,8 +125,12 @@ d'une question ; 30 images/s au plus, en pause quand l'onglet est caché, figé 
 les animations.
 
 Liens directs pour la présentation : `?q=11&run=1` (pose la question 11), `&cache=1` (sans appel à l'API),
-`&model=<modèle>`, `?tab=eval`, `?tab=corpus`. Autre port : `python app.py --port 7861`. Les 20 questions du test
-sont en cache : la démo les sert sans appel réseau, même sans quota.
+`&model=<modèle>`, `?tab=eval`, `?tab=corpus`. Autre port : `python app.py --port 7861`.
+
+**Sans clé d'API :** les réponses de la série officielle (20 questions, baseline et improved) sont versionnées dans
+`.cache/llm/` (21 fichiers, seule partie du cache suivie par git). Après installation, téléchargement des PDF et
+ingestion, `python app.py` sert ces 20 questions sans clé ni appel réseau ; la recherche et le vérificateur tournent
+pour de vrai, seul l'appel au LLM est relu. Une question nouvelle demande une clé.
 
 ### Autres outils
 

@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"L’effectif du groupe BIOSYNEX était de 484 personnes au 1er janvier 2025, soit une diminution de 76 personnes au cours de l’année 2024.\",\"found\":true,\"citations\":[{\"doc\":\"A\",\"page\":11,\"quote\":\"Au niveau du Groupe, l’effectif a ainsi baissé en 2024 de 76 personnes (-14%) pour atteindre 484 au 1er janvier 2025.\"},{\"doc\":\"A\",\"page\":40,\"quote\":\"Au niveau du Groupe, l’effectif a ainsi baissé en 2024 de 76 personnes (-14%) pour atteindre 484 au 1er janvier 2025.\"}]}",
+ "prompt_tokens": 2963,
+ "completion_tokens": 410,
+ "total_tokens": 3373,
+ "latency_s": 1.64
+}

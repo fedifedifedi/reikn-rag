@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"La trésorerie brute est de 9,7 M€, les dettes financières de 62,6 M€ et l’endettement net de 52,9 M€ au 31 décembre 2024.\",\"found\":true,\"citations\":[{\"doc\":\"A\",\"page\":16,\"quote\":\"La trésorerie brute (incluant les valeurs mobilières de placement) atteint 9,7 M€ et les dettes financières 62,6 M€, faisant ressortir un niveau d’endettement net à 52,9 M€, représentant un gearing d’environ 63%.\"}]}",
+ "prompt_tokens": 2676,
+ "completion_tokens": 562,
+ "total_tokens": 3238,
+ "latency_s": 1.89
+}

@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"FREELANCE.COM a acquis 100 % du groupe STA, annoncé le 31 janvier 2024, et 100 % du groupe PRIUM, annoncé le 7 octobre 2024.\",\"found\":true,\"citations\":[{\"doc\":\"B\",\"page\":10,\"quote\":\"Le 31 janvier 2024, FREELANCE.COM a annoncé la réalisation de l’acquisition de 100% des titres du groupe STA, spécialiste du portage salarial des indépendants et de la mise en relation de consultants hautement qualifiés avec les entreprises.\"},{\"doc\":\"B\",\"page\":10,\"quote\":\"Le 7 octobre 2024, FREELANCE.COM a annoncé la réalisation de l’acquisition de 100% des titres du groupe PRIUM, acteur de portage salarial français créé en 2012 et ayant réalisé 56 M€ de chiffre d’affaires en 2023.\"}]}",
+ "prompt_tokens": 2722,
+ "completion_tokens": 923,
+ "total_tokens": 3645,
+ "latency_s": 2.52
+}

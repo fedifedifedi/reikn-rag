@@ -47,6 +47,8 @@ PDF_DIR = ROOT / "data" / "pdfs"
 OUTPUTS = ROOT / "outputs"
 UI_DIR = ROOT / "ui"
 load_dotenv(ROOT / ".env")
+# Sans clé d'API (ex. clone sans .env) : « Cache seulement » coché d'office, les 20 questions du test sont en cache.
+NO_API_KEY = not os.getenv("LLM_API_KEY")
 
 QUESTIONS = json.loads((ROOT / "questions.json").read_text(encoding="utf-8"))
 QUESTION_BY_ID = {q["id"]: q["question"] for q in QUESTIONS}
@@ -165,7 +167,12 @@ class CacheMiss(Exception):
 
 
 class CacheOnlyLLM(LLMClient):
-    """Client qui refuse tout appel réel : ne sert que les réponses déjà en cache."""
+    """Client qui refuse tout appel réel : ne sert que les réponses déjà en cache.
+    Aucune clé d'API n'est demandée : la démo tourne depuis un clone, sans compte chez le fournisseur."""
+
+    def __init__(self, model: str | None = None) -> None:  # pas de super().__init__ : il exige LLM_API_KEY
+        load_dotenv(ROOT / ".env")
+        self.model = model or os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 
     def complete(self, messages: list[dict], **params) -> dict:
         payload = {"model": self.model, "messages": messages, **params}  # même clé de cache que LLMClient
@@ -297,7 +304,8 @@ def ask(question: str, model: str, cache_only: bool):
     try:
         llm = (CacheOnlyLLM if cache_only else LLMClient)(model=model)
     except SystemExit as exc:  # LLMClient refuse de démarrer sans LLM_API_KEY (ex. clone sans .env)
-        yield message_card(str(exc))
+        yield message_card(f"{exc} Sans clé : cocher « Cache seulement » dans « Options avancées » "
+                           "(les 20 questions du test y sont).")
         return
 
     # Le pipeline tourne dans un fil séparé et signale chaque étape dans une file ; on l'affiche au fur et à mesure.
@@ -637,7 +645,7 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
                             # Le fournisseur (URL, clé) vient de .env : seuls des modèles de ce fournisseur.
                             model = gr.Dropdown(sorted({default_model, "openai/gpt-oss-120b"}),
                                                 value=default_model, label="Modèle", allow_custom_value=True)
-                            cache_only = gr.Checkbox(value=False, label="Cache seulement (aucun appel à l'API)")
+                            cache_only = gr.Checkbox(value=NO_API_KEY, label="Cache seulement (aucun appel à l'API)")
 
         with gr.Tab("Évaluation", id="eval"):
             gr.HTML('<h2 class="rk-section">Avant / après le vérificateur de citations</h2>')
@@ -680,7 +688,7 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
         return (gr.Tabs(selected=params.get("tab", "assistant")),
                 DOC_NAMES[DOC_OF_QUESTION[qid]] if qid else QUESTION_GROUPS[0][1],  # document de la question
                 QUESTION_BY_ID[qid] if qid else q_param, params.get("model", default_model),
-                params.get("cache") == "1", params.get("run") == "1")
+                params.get("cache") == "1" or NO_API_KEY, params.get("run") == "1")
 
     def run_if_requested(requested: bool, text: str, model_name: str, cached: bool):
         if requested:

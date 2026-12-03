@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"-3 865\",\"found\":true,\"citations\":[{\"doc\":\"C\",\"page\":5,\"quote\":\"Résultat Net des Entreprises Intégrées -3 865\"}]}",
+ "prompt_tokens": 2354,
+ "completion_tokens": 189,
+ "total_tokens": 2543,
+ "latency_s": 1.06
+}

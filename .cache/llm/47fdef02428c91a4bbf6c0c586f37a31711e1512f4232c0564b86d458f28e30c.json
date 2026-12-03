@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"Le chiffre d’affaires consolidé de FREELANCE.COM pour l’exercice 2024 est de 1 050 M€, soit une progression de +22 % par rapport à l’exercice 2023.\",\"found\":true,\"citations\":[{\"doc\":\"B\",\"page\":33,\"quote\":\"Sur l’ensemble de l’exercice, le chiffre d’affaires consolidé de FREELANCE.COM s’est établi à 1 050 M€, en progression de +22 % par rapport au chiffre d’affaires de l’exercice 2023 (+3% par rapport au chiffre d’affaires pro forma 2023 – Voir note 8)\"}]}",
+ "prompt_tokens": 3027,
+ "completion_tokens": 783,
+ "total_tokens": 3810,
+ "latency_s": 2.24
+}

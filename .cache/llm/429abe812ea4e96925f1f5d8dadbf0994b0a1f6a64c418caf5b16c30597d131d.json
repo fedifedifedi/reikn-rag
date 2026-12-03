@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"Non, une information n’a pas besoin d’être nouvelle, brevetable ou constituer un secret d’affaires pour être protégée au titre des informations confidentielles.\",\"found\":true,\"citations\":[{\"doc\":\"D\",\"page\":4,\"quote\":\"1.2 The Parties agree hereby that Confidential Information needs not to be novel, unique, patentable, copyrightable or constitutes a trade secret in order to be designated Confidential Information and therefore protected.\"}]}",
+ "prompt_tokens": 1922,
+ "completion_tokens": 379,
+ "total_tokens": 2301,
+ "latency_s": 1.28
+}

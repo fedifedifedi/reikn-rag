@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"La partie réceptrice doit, dès que possible, retourner ou détruire toutes les copies (sous toute forme) des informations confidentielles, y compris les notes et dérivés, dès la fin des discussions, la résiliation du contrat ou à la demande du divulgateur. L’obligation de confidentialité sur les informations révélées pendant la durée de l’accord demeure à durée indéterminée.\",\"found\":true,\"citations\":[{\"doc\":\"D\",\"page\":6,\"quote\":\"3.7 The Receiving Party shall promptly return or destroy all copies (in whatever form reproduced or stored), including all notes and derivatives of the Confidential Information disclosed under this Agreement, upon the earlier of (i) the completion or termination of the dealings contemplated in this Agreement; (ii) or the termination of this Agreement; (iii) or at the time the Disclosing Party may request it to the Receiving Party.\"},{\"doc\":\"D\",\"page\":6,\"quote\":\"3.8 Notwithstanding the foregoing, the Receiving Party may retain such of its documents as required to comply with mandatory law, provided that such Confidential Information or copies thereof shall be subject to an indefinite confidentiality obligation.\"}]}",
+ "prompt_tokens": 2424,
+ "completion_tokens": 895,
+ "total_tokens": 3319,
+ "latency_s": 2.42
+}

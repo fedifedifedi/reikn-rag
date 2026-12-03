@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"Le résultat net part du groupe est de 18,0 M€ et l’EBITDA consolidé est de 33,6 M€.\",\"found\":true,\"citations\":[{\"doc\":\"B\",\"page\":65,\"quote\":\"Le résultat net part du Groupe ressort à 18,0 M€\"},{\"doc\":\"B\",\"page\":65,\"quote\":\"EBITDA de 33,6 M€\"}]}",
+ "prompt_tokens": 3734,
+ "completion_tokens": 642,
+ "total_tokens": 4376,
+ "latency_s": 1.72
+}

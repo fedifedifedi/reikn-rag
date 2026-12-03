@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"Le chiffre d’affaires du groupe Spineway pour l’exercice 2024 est de 12,0 M€, avec une croissance organique de 14 % par rapport à 2023.\",\"found\":true,\"citations\":[{\"doc\":\"C\",\"page\":8,\"quote\":\"Le Groupe Spineway réalise sur l’exercice 2024 un chiffre d’affaires annuel de 12,0 M€, représentant une croissance organique de 14% (sans effet périmètre) par rapport à l’exercice 2023.\"}]}",
+ "prompt_tokens": 2811,
+ "completion_tokens": 502,
+ "total_tokens": 3313,
+ "latency_s": 1.62
+}

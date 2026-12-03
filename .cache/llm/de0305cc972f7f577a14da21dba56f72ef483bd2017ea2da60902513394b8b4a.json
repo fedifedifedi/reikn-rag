@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"La perte nette part du groupe pour l'exercice 2024 est de 43,3 M€.\",\"found\":true,\"citations\":[{\"doc\":\"A\",\"page\":8,\"quote\":\"la perte nette part du groupe de l’exercice ressort à 43,3 M€.\"},{\"doc\":\"A\",\"page\":15,\"quote\":\"le résultat net 2024 ressort à – 43,3 M€\"}]}",
+ "prompt_tokens": 2837,
+ "completion_tokens": 327,
+ "total_tokens": 3164,
+ "latency_s": 1.13
+}

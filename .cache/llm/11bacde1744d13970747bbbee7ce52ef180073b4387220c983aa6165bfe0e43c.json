@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"En 2024, le chiffre d’affaires réalisé en France s’élève à 774 M€ soit 74 % du total consolidé (doc B, page 33). Une autre mention indique 777 M€ pour 74 % du total (doc B, page 153).\",\"found\":true,\"citations\":[{\"doc\":\"B\",\"page\":33,\"quote\":\"En France, le chiffre d’affaires de FREELANCE.COM s’est inscrit en hausse de 33% à 774 M€, représentant 74% du total consolidé du Groupe.\"},{\"doc\":\"B\",\"page\":153,\"quote\":\"En France, le chiffre d’affaires de FREELANCE.COM s’est inscrit en hausse de 33% à 777 M€, représentant 74% du total consolidé du Groupe.\"}]}",
+ "prompt_tokens": 2880,
+ "completion_tokens": 967,
+ "total_tokens": 3847,
+ "latency_s": 2.65
+}

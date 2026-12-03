@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"Le siège social de Spineway SA se trouve au 7, allée Moulin Berger – 69130 Ecully et son numéro d’immatriculation au RCS est 484 163 985.\",\"found\":true,\"citations\":[{\"doc\":\"C\",\"page\":7,\"quote\":\"Spineway SA est une société anonyme à conseil d’administration, de droit français, mère du groupe. Elle est enregistrée au Registre du Commerce et des Sociétés de Lyon sous le numéro 484 163 985. Le siège social de la société est situé à l’adresse suivante : 7, allée Moulin Berger – 69130 Ecully.\"}]}",
+ "prompt_tokens": 2968,
+ "completion_tokens": 500,
+ "total_tokens": 3468,
+ "latency_s": 1.61
+}

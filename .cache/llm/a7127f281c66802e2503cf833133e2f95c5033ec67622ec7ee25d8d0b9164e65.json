@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"En 2024, le chiffre d’affaires de Spineway s’élève à 4,2 M€ en Amérique latine, 1,9 M€ en Asie et 5,3 M€ en Europe.\",\"found\":true,\"citations\":[{\"doc\":\"C\",\"page\":8,\"quote\":\"permet au Groupe de réaliser un chiffre d’affaires annuel de 4,2 M€ en Amérique Latine (+ 35% par rapport à 2023) et de 1,9 M€ en Asie (+ 12%). En Europe, après un 4ème trimestre affecté par le décalage du démarrage de nouvelles gammes, les ventes annuelles s’apprécient de 2,5% sur l’exercice pour s’établir à 5,3 M€.\"}]}",
+ "prompt_tokens": 2689,
+ "completion_tokens": 1011,
+ "total_tokens": 3700,
+ "latency_s": 3.19
+}

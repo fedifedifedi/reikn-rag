@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"Le prix d’acquisition retenu pour le rachat du groupe PRIUM était de 1 013 459 €. Aucun multiple d’EBITDA n’est indiqué dans les documents.\", \"found\":true, \"citations\":[{\"doc\":\"B\",\"page\":134,\"quote\":\"du Groupe PRIUM avec leur holding PRIUM INVESTMENT GROUP pour 1 013 459 €\"}]}",
+ "prompt_tokens": 2485,
+ "completion_tokens": 394,
+ "total_tokens": 2879,
+ "latency_s": 1.5
+}

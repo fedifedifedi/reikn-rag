@@ -1,0 +1,7 @@
+{
+ "content": "{\"answer\":\"je ne trouve pas\",\"found\":false,\"citations\":[]}",
+ "prompt_tokens": 2859,
+ "completion_tokens": 173,
+ "total_tokens": 3032,
+ "latency_s": 0.79
+}

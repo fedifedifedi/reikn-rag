@@ -148,7 +148,7 @@ class Retriever:
                                n_bm25: int = BM25_GUARANTEED) -> list[int]:
         """Hybride RRF, mais les n_bm25 premiers résultats BM25 sont placés en tête.
         Raison (mesurée dans outputs/retrieval_recall.md) : sur ce corpus, BM25 est le moteur le plus
-        fiable (R@1 = 78 %) ; avec RRF seule, un excellent résultat BM25 que les embeddings classent mal
+        fiable (R@1 = 83 %, contre 78 % pour la fusion RRF seule) ; avec RRF seule, un excellent résultat BM25 que les embeddings classent mal
         peut être noyé (Q4 : rang 1 en BM25, rang 24 après fusion)."""
         top_bm25 = self.rank_bm25(query, doc_filter, n)[:n_bm25]
         return top_bm25 + [i for i in self.rank_hybrid(query, doc_filter, n) if i not in top_bm25]
