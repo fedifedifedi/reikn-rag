@@ -1,5 +1,11 @@
 # Réponses (improved, openai/gpt-oss-120b)
 
+> Réponses brutes de l'assistant (mode improved), non corrigées à la main.
+> D'après l'évaluation (REPORT.md) : Q1 est une omission (la réponse est en
+> A p7) ; Q14 ne précise pas que l'Europe inclut la France ; Q19 affirme la
+> durée indéterminée en citant la clause 3.8 au lieu de 4.1.1 ; Q16 donne
+> -3 865 sans unité (le tableau cité est en K€).
+
 Pages = numéros de page du fichier PDF (1-indexés). A = BIOSYNEX, B = FREELANCE.COM, C = Spineway, D = NDA European IP Helpdesk.
 
 ## Q1. Quel est le chiffre d’affaires consolidé de BIOSYNEX au titre de l’exercice 2024 ?
