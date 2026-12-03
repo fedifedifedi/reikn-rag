@@ -49,7 +49,22 @@ UI_DIR = ROOT / "ui"
 load_dotenv(ROOT / ".env")
 
 QUESTIONS = json.loads((ROOT / "questions.json").read_text(encoding="utf-8"))
-QUESTION_CHOICES = [f"Q{q['id']} · {q['question']}" for q in QUESTIONS]
+QUESTION_BY_ID = {q["id"]: q["question"] for q in QUESTIONS}
+# Cartes de questions : libellé court (la question complète s'affiche au survol et dans le champ).
+# Tous les libellés sont rédigés de la même façon : rien n'indique les questions dont la réponse est absente.
+SHORT_LABELS = {
+    1: "CA consolidé 2024", 2: "Perte nette part du groupe", 3: "Effectif et baisse en 2024",
+    4: "Trésorerie, dettes, endettement net", 5: "CA consolidé 2025", 6: "ISIN, mnémonique et marché",
+    7: "CA 2024 et progression", 8: "CA réalisé en France", 9: "Acquisitions à 100 % en 2024",
+    10: "Résultat net et EBITDA", 11: "Prix d'acquisition PRIUM", 12: "Siège, capital et ISIN",
+    13: "CA 2024 et croissance organique", 14: "CA par zone géographique", 15: "Siège social et RCS",
+    16: "Résultat net des entreprises intégrées", 17: "Marché et code ISIN",
+    18: "Ce qui est confidentiel", 19: "Copies et durée de confidentialité", 20: "Droit applicable et tribunal",
+}
+QUESTION_GROUPS = [("A", "BIOSYNEX", range(1, 7)), ("B", "FREELANCE.COM", range(7, 13)),
+                   ("C", "Spineway", range(13, 18)), ("D", "NDA", range(18, 21))]
+DOC_OF_QUESTION = {qid: doc_id for doc_id, _, ids in QUESTION_GROUPS for qid in ids}
+DOC_NAMES = {doc_id: name for doc_id, name, _ in QUESTION_GROUPS}
 DOCS = {  # id -> (nom lisible, description courte)
     "A": ("BIOSYNEX", "Rapport financier annuel 2024"),
     "B": ("FREELANCE.COM", "Rapport annuel 2024"),
@@ -129,8 +144,11 @@ def build_theme() -> gr.themes.Base:
                      button_large_padding="14px 36px", button_large_text_weight="500")
 
 
+# Question complète de chaque carte, pour l'info-bulle posée par ui/effects.js (attribut title).
+RK_QUESTIONS_JS = json.dumps({f"rk-q{qid}": text for qid, text in QUESTION_BY_ID.items()}, ensure_ascii=False)
 HEAD = ('<link rel="preconnect" href="https://fonts.googleapis.com">'
         '<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">'
+        f"<script>window.RK_QUESTIONS = {RK_QUESTIONS_JS};</script>"
         f"<script>{(UI_DIR / 'effects.js').read_text(encoding='utf-8')}</script>")
 CSS = (UI_DIR / "style.css").read_text(encoding="utf-8")
 
@@ -306,9 +324,6 @@ def ask(question: str, model: str, cache_only: bool):
         yield render_result(outcome["result"], llm.model, elapsed)
 
 
-def pick_question(choice: str) -> str:
-    """« Q11 · Quel multiple… » -> « Quel multiple… »."""
-    return choice.split(" · ", 1)[1] if choice and " · " in choice else (choice or "")
 
 
 # --------------------------------------------------------------------------------------------------
@@ -509,10 +524,10 @@ default_model = os.getenv("LLM_MODEL", "openai/gpt-oss-120b")
 DOC_CHOICES = [f"{d} · {DOCS[d][0]}" for d in DOCS]
 HEADER = ('<header class="rk-header"><div class="rk-kicker">Due diligence · analyse de documents financiers</div>'
           '<h1>Assistant de due diligence <em>documentaire</em></h1>'
-          '<p>Réponses sourcées, vérifiées, sans invention · par <b>Fedi Limem</b></p>'
+          '<div class="rk-header-row"><p>Réponses sourcées, vérifiées, sans invention · par <b>Fedi Limem</b></p>'
           f'<div class="rk-facts"><span><b>{len(CORPUS)}</b>documents publics</span>'
           f'<span><b>{N_PAGES}</b>pages indexées sur {sum(s["pages"] for s in corpus_stats().values())}</span>'
-          f'<span><b>{len(QUESTIONS)}</b>questions de test</span></div></header>')
+          f'<span><b>{len(QUESTIONS)}</b>questions de test</span></div></div></header>')
 
 with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
     gr.HTML(HEADER)
@@ -520,23 +535,39 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
 
     with gr.Tabs() as tabs:
         with gr.Tab("Assistant", id="assistant"):
-            gr.HTML('<p class="rk-lead" style="margin-top:30px">Chaque réponse s\'appuie uniquement sur les quatre '
-                    'documents, avec la page et l\'extrait cité, contrôlés automatiquement. Sinon : '
-                    '« je ne trouve pas ».</p>')
-            preset = gr.Dropdown(QUESTION_CHOICES, value=None, label="Les 20 questions du test",
-                                 info="Choisir une question la recopie dans le champ ci-dessous")
-            question = gr.Textbox(label="Question", lines=2, max_lines=5,
-                                  placeholder="Ex. : Quel est le chiffre d'affaires consolidé de BIOSYNEX en 2024 ?")
-            with gr.Row(equal_height=True):
-                submit = gr.Button("Répondre", variant="primary", size="lg", scale=0, min_width=180)
-                clear = gr.Button("Effacer", variant="secondary", size="lg", scale=0, min_width=140)
-            with gr.Accordion("Options", open=False):
-                with gr.Row():
-                    # Le fournisseur (URL, clé) vient de .env : on ne propose que des modèles du même fournisseur.
-                    model = gr.Dropdown(sorted({default_model, "openai/gpt-oss-120b"}),
-                                        value=default_model, label="Modèle", allow_custom_value=True)
-                    cache_only = gr.Checkbox(value=False, label="Cache seulement (aucun appel à l'API)")
-            output = gr.HTML()
+            with gr.Row(equal_height=False, elem_classes="rk-layout"):
+                # Colonne de gauche : les 20 questions, en cartes regroupées par document.
+                with gr.Column(scale=5, min_width=320, elem_classes="rk-left"):
+                    gr.HTML('<div class="rk-panel-title">Questions du test</div>'
+                            '<p class="rk-panel-hint">Un clic pose la question.</p>')
+                    # Sélecteur de document en pastilles (pas d'onglets : Gradio cacherait ceux qui débordent).
+                    q_doc = gr.Radio([name for _, name, _ in QUESTION_GROUPS], value=QUESTION_GROUPS[0][1],
+                                     show_label=False, container=False, elem_classes="rk-seg")
+                    question_cards, question_lists = [], []
+                    for doc_id, doc_name, ids in QUESTION_GROUPS:
+                        with gr.Column(visible=doc_id == "A", elem_classes="rk-qlist") as qlist:
+                            for qid in ids:
+                                question_cards.append((qid, gr.Button(
+                                    f"Q{qid} · {SHORT_LABELS[qid]}", elem_id=f"rk-q{qid}",
+                                    elem_classes="rk-q", variant="secondary", size="md")))
+                        question_lists.append(qlist)
+                # Colonne de droite : question posée, réponse, citations.
+                with gr.Column(scale=8, min_width=480, elem_classes="rk-right"):
+                    question = gr.Textbox(label="Question", lines=2, max_lines=5, elem_id="rk-question",
+                                          info="Réponse tirée uniquement des quatre documents, avec page et extrait "
+                                               "cité, contrôlés automatiquement ; sinon « je ne trouve pas ».",
+                                          placeholder="Choisir une question à gauche, ou taper la sienne")
+                    with gr.Row(equal_height=True):
+                        submit = gr.Button("Répondre", variant="primary", size="lg", scale=0, min_width=170)
+                        clear = gr.Button("Effacer", variant="secondary", size="lg", scale=0, min_width=130,
+                                          elem_id="rk-clear")
+                    with gr.Accordion("Options", open=False):
+                        with gr.Row():
+                            # Le fournisseur (URL, clé) vient de .env : seuls des modèles de ce fournisseur.
+                            model = gr.Dropdown(sorted({default_model, "openai/gpt-oss-120b"}),
+                                                value=default_model, label="Modèle", allow_custom_value=True)
+                            cache_only = gr.Checkbox(value=False, label="Cache seulement (aucun appel à l'API)")
+                    output = gr.HTML()
 
         with gr.Tab("Évaluation", id="eval"):
             gr.HTML('<h2 class="rk-section">Avant / après le vérificateur de citations</h2>')
@@ -558,10 +589,14 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
                                  show_label=False)
 
     # Événements (show_progress="hidden" : la frise remplace l'indicateur de chargement de Gradio)
-    preset.change(pick_question, preset, question)
+    q_doc.change(lambda name: [gr.Column(visible=name == n) for _, n, _ in QUESTION_GROUPS], q_doc, question_lists,
+                 show_progress="hidden")
+    for qid, card in question_cards:  # un clic : la question complète va dans le champ, puis la réponse est lancée
+        card.click(lambda text=QUESTION_BY_ID[qid]: text, None, question, show_progress="hidden").then(
+            ask, [question, model, cache_only], output, show_progress="hidden")
     submit.click(ask, [question, model, cache_only], output, show_progress="hidden")
     question.submit(ask, [question, model, cache_only], output, show_progress="hidden")
-    clear.click(lambda: (None, "", ""), None, [preset, question, output])
+    clear.click(lambda: ("", ""), None, [question, output])
     eval_dir.change(render_eval, eval_dir, eval_html)
     eval_refresh.click(refresh_eval, None, [eval_dir, eval_html])
     doc_pick.change(image_gallery, doc_pick, gallery)
@@ -570,16 +605,17 @@ with gr.Blocks(title="Assistant de due diligence documentaire") as demo:
         """Liens directs pour la présentation : ?q=11&run=1&cache=1&model=..., ?tab=eval, ?tab=corpus."""
         params = request.query_params if request else {}
         q_param = params.get("q", "")
-        choice = QUESTION_CHOICES[int(q_param) - 1] if q_param.isdigit() and 1 <= int(q_param) <= 20 else None
-        return (gr.Tabs(selected=params.get("tab", "assistant")), choice,
-                pick_question(choice) if choice else q_param, params.get("model", default_model),
+        qid = int(q_param) if q_param.isdigit() and int(q_param) in QUESTION_BY_ID else None
+        return (gr.Tabs(selected=params.get("tab", "assistant")),
+                DOC_NAMES[DOC_OF_QUESTION[qid]] if qid else QUESTION_GROUPS[0][1],  # document de la question
+                QUESTION_BY_ID[qid] if qid else q_param, params.get("model", default_model),
                 params.get("cache") == "1", params.get("run") == "1")
 
     def run_if_requested(requested: bool, text: str, model_name: str, cached: bool):
         if requested:
             yield from ask(text, model_name, cached)
 
-    demo.load(on_load, None, [tabs, preset, question, model, cache_only, run_requested]).then(
+    demo.load(on_load, None, [tabs, q_doc, question, model, cache_only, run_requested]).then(
         run_if_requested, [run_requested, question, model, cache_only], output, show_progress="hidden")
     # Chargements indépendants : l'onglet Assistant n'attend pas le rendu des autres.
     demo.load(refresh_eval, None, [eval_dir, eval_html])

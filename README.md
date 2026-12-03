@@ -101,7 +101,8 @@ python app.py        # puis ouvrir http://127.0.0.1:7860
 ```
 
 Trois onglets :
-- **Assistant** : on choisit une des 20 questions (ou on tape la sienne) ; la démo affiche la réponse, les
+- **Assistant** : à gauche, les 20 questions en cartes regroupées par document (un clic pose la question, la
+  question complète s'affiche au survol) ; on peut aussi taper la sienne. À droite, la démo affiche la réponse, les
   citations (document, page, extrait, lien « ouvrir le PDF à cette page »), le verdict du vérificateur
   (« Citation vérifiée » ou « Rejetée → je ne trouve pas », avec la raison), puis modèle, tokens, temps et coût
   estimé. Les questions déjà traitées sont servies depuis le cache ; dans « Options », la case « Cache
