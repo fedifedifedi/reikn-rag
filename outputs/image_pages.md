@@ -4,37 +4,37 @@ Généré par `python scripts/find_image_pages.py`. Une image est retenue si ell
 
 ## Résumé
 
-| Doc | Pages | Pages en image | Pages de texte avec image non extractible |
-|---|---|---|---|
-| A | 98 | 10 | 34 |
-| B | 182 | 3 | 5 |
-| C | 29 | 7 | 6 |
-| D | 9 | 0 | 0 |
+| Doc | Pages | Pages en image | dont tableaux financiers (vérifié à la main) | Pages de texte avec image non extractible |
+|---|---|---|---|---|
+| A | 98 | 10 | 9 (p. 5, 6, 35, 36, 62, 63, 64, 75, 80) | 34 |
+| B | 182 | 3 | 1 (p. 63) | 5 |
+| C | 29 | 7 | 7 (p. 2, 3, 4, 21, 23, 25, 27) | 6 |
+| D | 9 | 0 | 0 | 0 |
 
 ## 1. Pages en image (image(s) >= 30% de la page, < 800 caractères de texte)
 
 | Doc | Page | Images | Part de la page | Caractères de texte | Contenu (vérifié à la main) |
 |---|---|---|---|---|---|
-| A | 1 | 1 | 61% | 0 |  |
+| A | 1 | 1 | 61% | 0 | couverture |
 | A | 5 | 1 | 50% | 124 | bilan consolidé |
-| A | 6 | 2 | 46% | 167 | compte de résultat consolidé |
+| A | 6 | 2 | 46% | 167 | compte de résultat et flux consolidés |
 | A | 35 | 1 | 50% | 185 | bilan consolidé |
-| A | 36 | 2 | 46% | 128 | compte de résultat consolidé |
-| A | 62 | 2 | 58% | 137 |  |
-| A | 63 | 2 | 62% | 70 |  |
-| A | 64 | 2 | 67% | 75 |  |
-| A | 75 | 2 | 48% | 361 |  |
-| A | 80 | 2 | 31% | 453 |  |
-| B | 1 | 1 | 100% | 19 |  |
-| B | 60 | 1 | 45% | 262 |  |
-| B | 63 | 3 | 34% | 104 |  |
-| C | 2 | 2 | 40% | 27 |  |
+| A | 36 | 2 | 46% | 128 | compte de résultat et flux consolidés |
+| A | 62 | 2 | 58% | 137 | bilan social (actif) |
+| A | 63 | 2 | 62% | 70 | bilan social (passif) |
+| A | 64 | 2 | 67% | 75 | compte de résultat social |
+| A | 75 | 2 | 48% | 361 | annexe sociale : honoraires, immobilisations |
+| A | 80 | 2 | 31% | 453 | annexe sociale : R&D, fonds commercial, produits à recevoir |
+| B | 1 | 1 | 100% | 19 | couverture |
+| B | 60 | 1 | 45% | 262 | liste des filiales (sans montants) |
+| B | 63 | 3 | 34% | 104 | comptes sociaux résumés de FREELANCE.COM SA |
+| C | 2 | 2 | 40% | 27 | bilan consolidé |
 | C | 3 | 1 | 43% | 33 | compte de résultat consolidé |
-| C | 4 | 1 | 40% | 57 |  |
-| C | 21 | 2 | 52% | 205 |  |
-| C | 23 | 3 | 36% | 640 |  |
-| C | 25 | 1 | 31% | 383 |  |
-| C | 27 | 2 | 48% | 479 |  |
+| C | 4 | 1 | 40% | 57 | variation des capitaux propres consolidés |
+| C | 21 | 2 | 52% | 205 | annexe : immobilisations |
+| C | 23 | 3 | 36% | 640 | annexe : autres créances, trésorerie, provisions |
+| C | 25 | 1 | 31% | 383 | annexe : passifs circulants |
+| C | 27 | 2 | 48% | 479 | annexe : résultat financier et exceptionnel |
 
 ## 2. Pages de texte contenant une image non extractible
 
@@ -74,7 +74,7 @@ Généré par `python scripts/find_image_pages.py`. Une image est retenue si ell
 | A | 86 | 1 | 15% | 1084 |  |
 | A | 87 | 2 | 29% | 418 |  |
 | A | 88 | 2 | 32% | 861 |  |
-| B | 66 | 1 | 20% | 183 |  |
+| B | 66 | 1 | 20% | 183 | chiffres clés consolidés (CA, EBITDA) |
 | B | 68 | 1 | 26% | 2 |  |
 | B | 85 | 2 | 12% | 1663 |  |
 | B | 86 | 2 | 32% | 1412 |  |

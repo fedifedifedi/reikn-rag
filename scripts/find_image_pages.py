@@ -32,10 +32,21 @@ MAX_TEXT_IN_IMAGE = 20
 FULL_PAGE_SHARE = 0.30
 FULL_PAGE_MAX_CHARS = 800
 
-# Pages vérifiées à la main pendant la construction du gold (tableaux utiles aux questions).
-KNOWN = {("A", 5): "bilan consolidé", ("A", 6): "compte de résultat consolidé",
-         ("A", 35): "bilan consolidé", ("A", 36): "compte de résultat consolidé",
-         ("A", 58): "chiffre d'affaires par zone", ("C", 3): "compte de résultat consolidé"}
+# Contenu vérifié à la main (PDF ouvert) : toutes les pages en image (catégorie 1), et quelques pages de
+# texte dont l'image contient des chiffres utiles aux questions.
+KNOWN = {("A", 1): "couverture", ("A", 5): "bilan consolidé", ("A", 6): "compte de résultat et flux consolidés",
+         ("A", 35): "bilan consolidé", ("A", 36): "compte de résultat et flux consolidés",
+         ("A", 58): "chiffre d'affaires par zone", ("A", 62): "bilan social (actif)", ("A", 63): "bilan social (passif)",
+         ("A", 64): "compte de résultat social", ("A", 75): "annexe sociale : honoraires, immobilisations",
+         ("A", 80): "annexe sociale : R&D, fonds commercial, produits à recevoir",
+         ("B", 1): "couverture", ("B", 60): "liste des filiales (sans montants)",
+         ("B", 63): "comptes sociaux résumés de FREELANCE.COM SA", ("B", 66): "chiffres clés consolidés (CA, EBITDA)",
+         ("C", 2): "bilan consolidé", ("C", 3): "compte de résultat consolidé",
+         ("C", 4): "variation des capitaux propres consolidés", ("C", 21): "annexe : immobilisations",
+         ("C", 23): "annexe : autres créances, trésorerie, provisions", ("C", 25): "annexe : passifs circulants",
+         ("C", 27): "annexe : résultat financier et exceptionnel"}
+# Pages en image (catégorie 1) qui ne sont pas des tableaux financiers : couvertures, liste des filiales.
+NOT_FINANCIAL_TABLE = {("A", 1), ("B", 1), ("B", 60)}
 
 
 def analyse_pdf(path: Path, doc_id: str) -> list[dict]:
@@ -84,11 +95,14 @@ def main() -> None:
                              f"{r['n_chars']} | {r['known']} |")
         return "\n".join(lines)
 
-    summary = ["| Doc | Pages | Pages en image | Pages de texte avec image non extractible |", "|---|---|---|---|"]
+    summary = ["| Doc | Pages | Pages en image | dont tableaux financiers (vérifié à la main) | "
+               "Pages de texte avec image non extractible |", "|---|---|---|---|---|"]
     for doc_id, n_pages in totals.items():
-        c1 = sum(r["doc"] == doc_id and r["category"] == 1 for r in rows)
+        c1 = [r for r in rows if r["doc"] == doc_id and r["category"] == 1]
+        tables = [r["page"] for r in c1 if (doc_id, r["page"]) not in NOT_FINANCIAL_TABLE]
         c2 = sum(r["doc"] == doc_id and r["category"] == 2 for r in rows)
-        summary.append(f"| {doc_id} | {n_pages} | {c1} | {c2} |")
+        pages = f" (p. {', '.join(map(str, tables))})" if tables else ""
+        summary.append(f"| {doc_id} | {n_pages} | {len(c1)} | {len(tables)}{pages} | {c2} |")
     summary_md = "\n".join(summary)  # hors f-string : compatible Python 3.11
 
     out = ("# Pages dont une partie du contenu est une image (non lue par le pipeline)\n\n"
