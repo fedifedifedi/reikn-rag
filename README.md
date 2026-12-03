@@ -1,4 +1,4 @@
-# Assistant RAG fiable — test technique Reikn
+# Assistant RAG fiable —  Reikn
 
 Assistant qui répond à 20 questions sur 4 PDF publics **en s'appuyant uniquement sur ces documents**.
 Chaque réponse donne : la réponse, le document, la page du PDF (1-indexée) et un extrait cité mot pour mot.
